@@ -69,7 +69,7 @@
 <main>
   <h1>Vived</h1>
   <p>⚠️ Vived es un troyano, Usalo bajo tu propio riesgo ⚠️</p>
-  <a class="btn" id="dl" href="Vived.rar" download>Descargar Vived.rar</a>
+  <a class="btn" id="dl" href="https://drive.google.com/uc?export=download&id=1zkuki5hcRye1ylw5LCLlbyItuwjRKQ-b">Descargar Vived.rar</a>
   <p id="msg" role="alert" hidden></p>
 </main>
 
@@ -109,26 +109,10 @@
   const dl = document.getElementById('dl');
   const msg = document.getElementById('msg');
   const PASSWORD = 'Vivedmalware'; 
-  dl.addEventListener('click', async (e) => {
-    e.preventDefault();
-    msg.hidden = true;
-    try {
-      const res = await fetch('Vived.rar', { cache: 'no-store' });
-      if (!res.ok) throw new Error('not found');
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Vived.rar';
-      a.click();
-      URL.revokeObjectURL(url);
-      msg.className = 'ok';
-      msg.textContent = 'Contraseña: ' + PASSWORD;
-      msg.hidden = false;
-    } catch (err) {
-      msg.className = '';
-      msg.textContent = 'No puedes descargar el archivo ahora por seguridad, Espera al momento indicado';
-      msg.hidden = false;
-    }
+  dl.addEventListener('click', () => {
+    msg.className = 'ok';
+    msg.textContent = 'Contraseña: ' + PASSWORD;
+    msg.hidden = false;
   });
 
   addEventListener('resize', resize);
