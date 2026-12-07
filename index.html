@@ -396,7 +396,7 @@ h2.section-title {
 .upd-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
 .upd-open { flex-shrink: 0; white-space: nowrap; }
 
-/* ---- Cuenta atrás LyricStudio ---- */
+/* ---- Tarjeta LyricStudio ---- */
 .cd {
   position: relative; margin-top: 26px; padding: 24px 18px; border-radius: 16px; text-align: center;
   overflow: hidden; background: #0a2747; border: 1px solid var(--border);
@@ -411,21 +411,13 @@ h2.section-title {
   background: radial-gradient(circle at 50% 0%, rgba(156, 133, 224, 0.2), transparent 65%), #0a2747;
 }
 .cd > * { position: relative; z-index: 1; }
-.cd [hidden] { display: none !important; }
+.cd-pill { padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; background: linear-gradient(90deg, var(--purple), var(--orange)); color: #0a2747; letter-spacing: 0.02em; }
 .cd-head { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.15rem; }
 .cd-head img { width: 30px; height: 30px; border-radius: 8px; }
-.cd-grid { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-.cd-box { min-width: 72px; padding: 12px 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); }
-.cd-num {
-  display: block; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 2.1rem; line-height: 1;
-  background: linear-gradient(180deg, #fff, var(--purple)); -webkit-background-clip: text; background-clip: text;
-  color: transparent; filter: drop-shadow(0 0 10px rgba(156, 133, 224, 0.55));
-}
-.cd-num.tick { animation: cdTick 0.35s ease-out; }
-.cd-lab { display: block; margin-top: 7px; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.cd-title { margin: 14px 0 4px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.6rem; line-height: 1.15; }
+.cd-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
 @keyframes cdSpin { to { transform: rotate(360deg); } }
-@keyframes cdTick { from { transform: translateY(-7px); opacity: 0.25; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .cd::before, .cd-num.tick { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cd::before { animation: none; } }
 
 /* ---- SIMPLE LIST (leaf pages) ---- */
 .simple-list { display: flex; flex-direction: column; gap: 8px; }
@@ -755,19 +747,9 @@ h2.section-title {
 .trad-card-title { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 0.88rem; }
 .trad-badge { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:0.65rem; font-weight:800; vertical-align:middle; border:1px solid; }
 .trad-badge.human { color:#2ecc71; border-color:#2ecc71; background:rgba(46,204,113,0.12); }
-.trad-badge.ai { color:#ff4d55; border-color:#ff4d55; background:rgba(255,77,85,0.12); }
 
 .trad-card-desc { color: var(--muted); font-size: 0.72rem; line-height: 1.5; flex: 1; }
 .trad-card .btn-outline { font-size: 0.7rem; padding: 7px 12px; align-self: flex-start; }
-.age-gate-wrap { position:relative; width:100%; max-width:219px; display:flex; }
-.age-gate-wrap .trad-card { max-width:none; }
-.age-gate { position:absolute; inset:0; z-index:5; background:#b3121b; border:2px solid #ff4d55; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px; text-align:center; color:#fff; }
-.age-gate-q { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.05rem; }
-.age-gate-btns { display:flex; gap:8px; }
-.age-gate-btns button { cursor:pointer; border:2px solid #fff; background:#fff; color:#b3121b; font-weight:800; border-radius:8px; padding:6px 16px; font-family:inherit; }
-.age-gate-btns button.no { background:transparent; color:#fff; }
-.age-gate-msg { font-size:0.75rem; min-height:1em; }
-.age-gate.hidden { display:none; }
 
 
 /* Soluciones */
@@ -994,14 +976,10 @@ body.app-minimized .author-credit { display: inline-block; }
             </li>
             </ol>
             <div class="cd">
-              <div class="cd-head"><img src="images/icons/lyricstudio.svg" alt="LyricStudio"><span data-i="cd-title">LyricStudio llega en</span></div>
-              <div class="cd-grid" id="cdGrid">
-                <div class="cd-box"><span class="cd-num" id="cdD">00</span><span class="cd-lab" data-i="cd-d">Días</span></div>
-                <div class="cd-box"><span class="cd-num" id="cdH">00</span><span class="cd-lab" data-i="cd-h">Horas</span></div>
-                <div class="cd-box"><span class="cd-num" id="cdM">00</span><span class="cd-lab" data-i="cd-m">Min</span></div>
-                <div class="cd-box"><span class="cd-num" id="cdS">00</span><span class="cd-lab" data-i="cd-s">Seg</span></div>
-              </div>
-              <a id="cdDone" class="btn-outline" href="https://lyricstudio.site" target="_blank" hidden data-i="cd-done">¡LyricStudio ya está disponible! →</a>
+              <div class="cd-head"><img src="images/icons/lyricstudio.svg" alt="LyricStudio"><span class="cd-pill" data-i="cd-badge">¡Ya disponible!</span></div>
+              <h3 class="cd-title" data-i="cd-title">LyricStudio ya salió</h3>
+              <p class="cd-desc" data-i="cd-desc">Creá videos con subtítulos desde archivos .LRC/.SRT.</p>
+              <a id="cdDone" class="btn-outline" href="https://lyricstudio.site" target="_blank" rel="noopener" data-i="cd-done">Abrir LyricStudio →</a>
             </div>
           </section>
         </div>
@@ -1287,22 +1265,6 @@ body.app-minimized .author-credit { display: inline-block; }
               <div class="trad-card-desc" data-i="tr2-d">Juego traducido al español</div>
               <a href="https://teamirage.valens429.site/#purrfect2" class="btn-outline" data-i="btn-ver">Ver →</a>
             </div>
-            <div class="age-gate-wrap">
-              <div class="trad-card">
-                <div class="trad-card-img"><img src="images/traducciones/portada3.png" alt="Natsu no Sagashimono" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🌐'}))"></div>
-                <div class="trad-card-title">Natsu no Sagashimono<span class="trad-badge ai" data-i="badge-ai">IA</span></div>
-                <div class="trad-card-desc" data-i="tr3-d">Juego traducido al español rioplatense</div>
-                <a href="https://teamirage.valens429.site/#traducciones" class="btn-outline" data-i="btn-ver">Ver →</a>
-              </div>
-              <div class="age-gate" id="age-gate-natsu">
-                <div class="age-gate-q" data-i="age-q">¿Eres mayor de edad?</div>
-                <div class="age-gate-btns">
-                  <button type="button" class="yes" onclick="document.getElementById('age-gate-natsu').classList.add('hidden')" data-i="age-yes">Sí</button>
-                  <button type="button" class="no" onclick="this.closest('.age-gate').querySelector('.age-gate-msg').textContent=(document.documentElement.lang==='en'?'You must be 18+ to view this.':'Debes ser mayor de edad para verlo.')" data-i="age-no">No</button>
-                </div>
-                <div class="age-gate-msg"></div>
-              </div>
-            </div>
           </div>
           <a href="https://teamirage.valens429.site/#traducciones" id="team-mirage-trad-link" target="_blank" class="btn-outline" style="margin-top:14px;" data-i="btn-tm">🌫️ Ver en Team Mirage →</a>
           <div><a href="#desarrollador/proyectos" class="btn-outline" style="margin-top:22px;" data-i="btn-back-proy">← Ver todos los Proyectos</a></div>
@@ -1500,12 +1462,10 @@ body.app-minimized .author-credit { display: inline-block; }
       'hero-motto': 'Todos los días del mundo existe una forma de resucitar',
       'upd-title': 'Nuevas actualizaciones',
       'upd-sub': 'Lo último que le sumé al sitio.',
-      'cd-title': 'LyricStudio llega en',
-      'cd-d': 'Días',
-      'cd-h': 'Horas',
-      'cd-m': 'Min',
-      'cd-s': 'Seg',
-      'cd-done': '¡LyricStudio ya está disponible! →',
+      'cd-title': 'LyricStudio ya salió',
+      'cd-badge': '¡Ya disponible!',
+      'cd-desc': 'Creá videos con subtítulos desde archivos .LRC/.SRT.',
+      'cd-done': 'Abrir LyricStudio →',
       'html-lang': 'es',
       'incident-label': 'DÍAS SIN<br>INCIDENTES',
       'l-art': '¡¡Artwork el cual me hicieron, Muchisimas Gracias!!',
@@ -1562,12 +1522,7 @@ body.app-minimized .author-credit { display: inline-block; }
       'tool2-tag': 'EDICIÓN RÁPIDA / CLIPS',
       'tr1-d': 'Comic traducido al español',
       'tr2-d': 'Juego traducido al español',
-      'tr3-d': 'Juego traducido al español rioplatense',
       'badge-h': 'Humano',
-      'badge-ai': 'IA',
-      'age-q': '¿Eres mayor de edad?',
-      'age-yes': 'Sí',
-      'age-no': 'No',
     },
     en: {
       'bc-home': 'Home',
@@ -1641,12 +1596,10 @@ body.app-minimized .author-credit { display: inline-block; }
       'hero-motto': 'Every day in the world, there is a way to come back to life',
       'upd-title': 'What\'s new',
       'upd-sub': 'The latest things I\'ve added to the site.',
-      'cd-title': 'LyricStudio drops in',
-      'cd-d': 'Days',
-      'cd-h': 'Hours',
-      'cd-m': 'Min',
-      'cd-s': 'Sec',
-      'cd-done': 'LyricStudio is live! →',
+      'cd-title': 'LyricStudio is out!',
+      'cd-badge': 'Out now',
+      'cd-desc': 'Make videos with subtitles from .LRC/.SRT files.',
+      'cd-done': 'Open LyricStudio →',
       'html-lang': 'en',
       'incident-label': 'DAYS<br>INCIDENT-FREE',
       'l-art': 'Artwork people made for me — thank you so much!!',
@@ -1703,12 +1656,7 @@ body.app-minimized .author-credit { display: inline-block; }
       'tool2-tag': 'QUICK EDITS / CLIPS',
       'tr1-d': 'Comic translated into Spanish',
       'tr2-d': 'Game translated into Spanish',
-      'tr3-d': 'Game translated to Rioplatense Spanish',
       'badge-h': 'Human',
-      'badge-ai': 'AI',
-      'age-q': 'Are you 18 or older?',
-      'age-yes': 'Yes',
-      'age-no': 'No',
     }
   };
   function waveMotto(text) {
@@ -1994,43 +1942,6 @@ body.app-minimized .author-credit { display: inline-block; }
   }
   
 
-  // ---- Cuenta atrás LyricStudio ----
-  // ⚠️ CAMBIÁ ESTA FECHA por la del lanzamiento real (año-mes-díaThora:min:seg)
-  var LYRICSTUDIO_DATE = new Date('2026-12-01T00:00:00');
-  (function () {
-    var grid = document.getElementById('cdGrid');
-    var done = document.getElementById('cdDone');
-    if (!grid) return;
-    var els = { d: document.getElementById('cdD'), h: document.getElementById('cdH'),
-                m: document.getElementById('cdM'), s: document.getElementById('cdS') };
-    var last = {};
-    var timer;
-    function pad(n) { return n < 10 ? '0' + n : '' + n; }
-    function tick() {
-      var diff = LYRICSTUDIO_DATE - new Date();
-      if (isNaN(diff)) return;
-      if (diff <= 0) {
-        grid.hidden = true;
-        if (done) done.hidden = false;
-        clearInterval(timer);
-        return;
-      }
-      var secs = Math.floor(diff / 1000);
-      var v = { d: Math.floor(secs / 86400), h: Math.floor(secs % 86400 / 3600),
-                m: Math.floor(secs % 3600 / 60), s: secs % 60 };
-      Object.keys(v).forEach(function (k) {
-        var str = pad(v[k]);
-        if (last[k] === str) return;
-        last[k] = str;
-        els[k].textContent = str;
-        els[k].classList.remove('tick');
-        void els[k].offsetWidth;
-        els[k].classList.add('tick');
-      });
-    }
-    timer = setInterval(tick, 1000);
-    tick();
-  })();
 
   applyLang(savedLang);
   applyRoute();
