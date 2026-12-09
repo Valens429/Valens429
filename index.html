@@ -752,6 +752,12 @@ h2.section-title {
 .trad-card .btn-outline { font-size: 0.7rem; padding: 7px 12px; align-self: flex-start; }
 
 
+
+/* Etiquetas de motor / tecnología */
+.tech-tags { display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 4px; }
+.tech-tag { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:0.64rem; font-weight:800; letter-spacing:0.02em; color:var(--muted); border:1px solid var(--border); background:rgba(255,255,255,0.04); white-space:nowrap; }
+.tech-tag img { width:0.85rem; height:0.85rem; object-fit:contain; }
+
 /* Soluciones */
 .solutions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
 .solution-mini { background: var(--item-bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
@@ -1293,12 +1299,14 @@ body.app-minimized .author-credit { display: inline-block; }
               <div class="solution-mini-icon"><img src="images/icons/dropmail.png" alt="dropmail"></div>
               <div class="solution-mini-name">DropMail</div>
               <p class="solution-mini-desc" data-i="so1-d">Email temporal en segundos. Sin registro.</p>
+              <div class="tech-tags"><span class="tech-tag"><img src="images/icons/javascript.svg" alt="">JavaScript</span><span class="tech-tag">Cloudflare Workers</span><span class="tech-tag">Supabase</span></div>
               <a href="https://valens429.site/dropmail" target="_blank" class="btn-outline" data-i="btn-abrir">Abrir →</a>
             </div>
             <div class="solution-mini">
               <div class="solution-mini-icon"><img src="images/icons/qr.png" alt="Qrgen"></div>
               <div class="solution-mini-name">QrGen</div>
               <p class="solution-mini-desc" data-i="so2-d">Códigos QR al toque, sin vueltas.</p>
+              <div class="tech-tags"><span class="tech-tag"><img src="images/icons/javascript.svg" alt="">JavaScript</span><span class="tech-tag">qrcode.js</span></div>
               <a href="https://valens429.site/qrgen" target="_blank" class="btn-outline" data-i="btn-abrir">Abrir →</a>
             </div>
             <div class="solution-mini">
@@ -1311,18 +1319,21 @@ body.app-minimized .author-credit { display: inline-block; }
               <div class="solution-mini-icon"><img src="images/icons/Weita.png" alt="Weita"></div>
               <div class="solution-mini-name">Weita</div>
               <p class="solution-mini-desc" data-i="so4-d">Descubre la extesion real de un archivo.</p>
+              <div class="tech-tags"><span class="tech-tag"><img src="images/icons/javascript.svg" alt="">JavaScript</span><span class="tech-tag">JSZip</span></div>
               <a href="https://valens429.site/weita" target="_blank" class="btn-outline" data-i="btn-abrir">Abrir →</a>
             </div>
             <div class="solution-mini">
               <div class="solution-mini-icon"><img src="images/icons/p2pc.png" alt="P2PC"></div>
               <div class="solution-mini-name">P2PC</div>
               <p class="solution-mini-desc" data-i="so5-d">Llamadas P2P gratis, sin registro.</p>
+              <div class="tech-tags"><span class="tech-tag"><img src="images/icons/javascript.svg" alt="">JavaScript</span><span class="tech-tag">PeerJS</span><span class="tech-tag">WebRTC</span><span class="tech-tag">PWA</span></div>
               <a href="https://valens429.site/P2PC" target="_blank" class="btn-outline" data-i="btn-abrir">Abrir →</a>
             </div>
             <div class="solution-mini">
               <div class="solution-mini-icon"><img src="images/icons/api-aic.svg" alt="Api AIC"></div>
               <div class="solution-mini-name">Api AIC</div>
               <p class="solution-mini-desc" data-i="so6-d">Chat con IA usando tu propia API key.</p>
+              <div class="tech-tags"><span class="tech-tag"><img src="images/icons/javascript.svg" alt="">JavaScript</span></div>
               <a href="https://valens429.site/apiaic" target="_blank" class="btn-outline" data-i="btn-abrir">Abrir →</a>
             </div>
             <div class="solution-mini">
