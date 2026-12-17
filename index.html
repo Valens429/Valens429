@@ -396,7 +396,7 @@ h2.section-title {
 .upd-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
 .upd-open { flex-shrink: 0; white-space: nowrap; }
 
-/* ---- Tarjeta LyricStudio ---- */
+/* ---- Borde animado (tarjetas destacadas) ---- */
 .cd {
   position: relative; margin-top: 26px; padding: 24px 18px; border-radius: 16px; text-align: center;
   overflow: hidden; background: #0a2747; border: 1px solid var(--border);
@@ -418,6 +418,22 @@ h2.section-title {
 .cd-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
 @keyframes cdSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cd::before { animation: none; } }
+
+/* ---- Tarjeta destacada vtools ---- */
+.vt { margin-top: 8px; }
+.vt .cd-head img { border-radius: 8px; }
+.vt-title { margin: 14px 0 6px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.12; }
+.vt-title span { background: linear-gradient(90deg, var(--purple), var(--blue), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vt-desc { margin: 0 auto 18px; max-width: 460px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.vt-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.vt-facts li { padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: var(--text); background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+.vt-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(84px, 30%), 1fr)); gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+.vt-tools li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.74rem; font-weight: 700; color: var(--muted); transition: transform 0.18s, background 0.18s; }
+.vt-tools li:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); color: var(--text); }
+.vt-tools img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
+.vt-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; }
+@media (prefers-reduced-motion: reduce) { .vt-tools li { transition: none; } }
+@media (max-width: 560px) { .vt { padding: 20px 12px; } .vt-tools { gap: 6px; } .vt-tools li { padding: 8px 4px; font-size: 0.68rem; } .vt-tools img { width: 26px; height: 26px; } .vt-facts li { font-size: 0.72rem; } }
 
 /* ---- SIMPLE LIST (leaf pages) ---- */
 .simple-list { display: flex; flex-direction: column; gap: 8px; }
@@ -956,13 +972,26 @@ body.app-minimized .author-credit { display: inline-block; }
           <section class="updates">
             <div class="upd-head"><h2 class="upd-title" data-i="upd-title">Nuevas actualizaciones</h2></div>
             <p class="upd-sub" data-i="upd-sub">Lo último que le sumé al sitio.</p>
-            <ol class="upd-list">
-            <li class="upd-item">
-              <div class="upd-ico"><img src="images/icons/vtools.svg" alt="vtools"></div>
-              <div class="upd-body"><div class="upd-name">vtools.lat</div><div class="upd-desc" data-i="vt-d">Todas mis herramientas gratis, ahora en un solo lugar.</div></div>
-              <a href="https://vtools.lat" target="_blank" rel="noopener" class="btn-outline upd-open" data-i="btn-abrir">Abrir →</a>
-            </li>
-            </ol>
+            <div class="cd vt">
+              <div class="cd-head"><img src="images/icons/vtools.svg" alt="">vtools.lat <span class="cd-pill" data-i="vt-pill">Nuevo</span></div>
+              <h3 class="vt-title" data-i="vt-title">Todas mis herramientas, <span>en un solo lugar</span></h3>
+              <p class="vt-desc" data-i="vt-desc">Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.</p>
+              <ul class="vt-facts">
+                <li data-i="vt-f1">9 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Código abierto</li>
+              </ul>
+              <ul class="vt-tools" aria-label="Herramientas en vtools.lat">
+                <li><img src="images/icons/qr.png" alt="" loading="lazy">QrGen</li>
+                <li><img src="images/icons/Weita.png" alt="" loading="lazy">Weita</li>
+                <li><img src="images/icons/p2pc.png" alt="" loading="lazy">P2PC</li>
+                <li><img src="images/icons/dropmail.png" alt="" loading="lazy">DropMail</li>
+                <li><img src="images/icons/api-aic.svg" alt="" loading="lazy">Api AIC</li>
+                <li><img src="images/icons/lyricstudio.svg" alt="" loading="lazy">LyricStudio</li>
+                <li><img src="images/icons/open3dp.png" alt="" loading="lazy">Open3DP</li>
+                <li><img src="images/icons/mirage.png" alt="" loading="lazy">Mirage</li>
+                <li><img src="images/icons/gameviewer.png" alt="" loading="lazy">Game Viewer</li>
+              </ul>
+              <div class="vt-cta"><a href="https://vtools.lat" target="_blank" rel="noopener" class="btn-primary" data-i="vt-cta">Ir a vtools.lat →</a></div>
+            </div>
           </section>
         </div>
 
@@ -1261,13 +1290,25 @@ body.app-minimized .author-credit { display: inline-block; }
         <div class="route" data-route="desarrollador/proyectos/soluciones">
           <h1 class="page-title" data-i="t-sol">Proyectos — Soluciones</h1>
           <p class="lead" data-i="l-sol">Mis herramientas ahora tienen su propia página.</p>
-          <div class="solutions-grid">
-            <div class="solution-mini">
-              <div class="solution-mini-icon"><img src="images/icons/vtools.svg" alt="vtools"></div>
-              <div class="solution-mini-name">vtools.lat</div>
-              <p class="solution-mini-desc" data-i="vt-d">Todas mis herramientas gratis, ahora en un solo lugar.</p>
-              <a href="https://vtools.lat" target="_blank" rel="noopener" class="btn-outline" data-i="btn-abrir">Abrir →</a>
-            </div>
+          <div class="cd vt">
+            <div class="cd-head"><img src="images/icons/vtools.svg" alt="">vtools.lat <span class="cd-pill" data-i="vt-pill">Nuevo</span></div>
+            <h3 class="vt-title" data-i="vt-title">Todas mis herramientas, <span>en un solo lugar</span></h3>
+            <p class="vt-desc" data-i="vt-desc">Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.</p>
+            <ul class="vt-facts">
+              <li data-i="vt-f1">9 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Código abierto</li>
+            </ul>
+            <ul class="vt-tools" aria-label="Herramientas en vtools.lat">
+              <li><img src="images/icons/qr.png" alt="" loading="lazy">QrGen</li>
+              <li><img src="images/icons/Weita.png" alt="" loading="lazy">Weita</li>
+              <li><img src="images/icons/p2pc.png" alt="" loading="lazy">P2PC</li>
+              <li><img src="images/icons/dropmail.png" alt="" loading="lazy">DropMail</li>
+              <li><img src="images/icons/api-aic.svg" alt="" loading="lazy">Api AIC</li>
+              <li><img src="images/icons/lyricstudio.svg" alt="" loading="lazy">LyricStudio</li>
+              <li><img src="images/icons/open3dp.png" alt="" loading="lazy">Open3DP</li>
+              <li><img src="images/icons/mirage.png" alt="" loading="lazy">Mirage</li>
+              <li><img src="images/icons/gameviewer.png" alt="" loading="lazy">Game Viewer</li>
+            </ul>
+            <div class="vt-cta"><a href="https://vtools.lat" target="_blank" rel="noopener" class="btn-primary" data-i="vt-cta">Ir a vtools.lat →</a></div>
           </div>
           <div><a href="#desarrollador/proyectos" class="btn-outline" style="margin-top:22px;" data-i="btn-back-proy">← Ver todos los Proyectos</a></div>
         </div>
@@ -1445,6 +1486,11 @@ body.app-minimized .author-credit { display: inline-block; }
       's-sociales': 'Sociales',
       's-ultclip': 'Últimos clips',
       's-ultvid': 'Últimos videos',
+      'vt-pill': 'Nuevo',
+      'vt-title': 'Todas mis herramientas, <span>en un solo lugar</span>',
+      'vt-desc': 'Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.',
+      'vt-f1': '9 herramientas', 'vt-f2': 'Sin registro', 'vt-f3': 'Sin anuncios', 'vt-f4': 'Código abierto',
+      'vt-cta': 'Ir a vtools.lat →',
       'vt-d': 'Todas mis herramientas gratis, ahora en un solo lugar.',
       'l-sol': 'Mis herramientas ahora tienen su propia página.',
       't-contenido': 'Contenido',
@@ -1571,6 +1617,11 @@ body.app-minimized .author-credit { display: inline-block; }
       's-sociales': 'Socials',
       's-ultclip': 'Latest clips',
       's-ultvid': 'Latest videos',
+      'vt-pill': 'New',
+      'vt-title': 'All my tools, <span>in one place</span>',
+      'vt-desc': 'My tools now live on their own site: cleaner, faster and made to be used, not just looked at. Open it, use it, done.',
+      'vt-f1': '9 tools', 'vt-f2': 'No signup', 'vt-f3': 'No ads', 'vt-f4': 'Open source',
+      'vt-cta': 'Go to vtools.lat →',
       'vt-d': 'All my free tools, now in one place.',
       'l-sol': 'My tools now have their own site.',
       't-contenido': 'Content',
