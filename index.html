@@ -430,6 +430,7 @@ h2.section-title {
 .vt-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(84px, 30%), 1fr)); gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
 .vt-tools li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.74rem; font-weight: 700; color: var(--muted); transition: transform 0.18s, background 0.18s; }
 .vt-tools li:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); color: var(--text); }
+.vt-paid { margin-top: -3px; padding: 1px 7px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; color: #241305; background: var(--orange); }
 .vt-tools img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
 .vt-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; }
 @media (prefers-reduced-motion: reduce) { .vt-tools li { transition: none; } }
@@ -977,7 +978,7 @@ body.app-minimized .author-credit { display: inline-block; }
               <h3 class="vt-title" data-i="vt-title">Todas mis herramientas, <span>en un solo lugar</span></h3>
               <p class="vt-desc" data-i="vt-desc">Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.</p>
               <ul class="vt-facts">
-                <li data-i="vt-f1">9 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Código abierto</li>
+                <li data-i="vt-f1">9 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Casi todas de código abierto</li>
               </ul>
               <ul class="vt-tools" aria-label="Herramientas en vtools.lat">
                 <li><img src="images/icons/qr.png" alt="" loading="lazy">QrGen</li>
@@ -985,7 +986,7 @@ body.app-minimized .author-credit { display: inline-block; }
                 <li><img src="images/icons/p2pc.png" alt="" loading="lazy">P2PC</li>
                 <li><img src="images/icons/dropmail.png" alt="" loading="lazy">DropMail</li>
                 <li><img src="images/icons/api-aic.svg" alt="" loading="lazy">Api AIC</li>
-                <li><img src="images/icons/lyricstudio.svg" alt="" loading="lazy">LyricStudio</li>
+                <li><img src="images/icons/lyricstudio.svg" alt="" loading="lazy">LyricStudio<small class="vt-paid" data-i="vt-paid">De pago</small></li>
                 <li><img src="images/icons/open3dp.png" alt="" loading="lazy">Open3DP</li>
                 <li><img src="images/icons/mirage.png" alt="" loading="lazy">Mirage</li>
                 <li><img src="images/icons/gameviewer.png" alt="" loading="lazy">Game Viewer</li>
@@ -1295,7 +1296,7 @@ body.app-minimized .author-credit { display: inline-block; }
             <h3 class="vt-title" data-i="vt-title">Todas mis herramientas, <span>en un solo lugar</span></h3>
             <p class="vt-desc" data-i="vt-desc">Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.</p>
             <ul class="vt-facts">
-              <li data-i="vt-f1">9 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Código abierto</li>
+              <li data-i="vt-f1">9 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Casi todas de código abierto</li>
             </ul>
             <ul class="vt-tools" aria-label="Herramientas en vtools.lat">
               <li><img src="images/icons/qr.png" alt="" loading="lazy">QrGen</li>
@@ -1303,7 +1304,7 @@ body.app-minimized .author-credit { display: inline-block; }
               <li><img src="images/icons/p2pc.png" alt="" loading="lazy">P2PC</li>
               <li><img src="images/icons/dropmail.png" alt="" loading="lazy">DropMail</li>
               <li><img src="images/icons/api-aic.svg" alt="" loading="lazy">Api AIC</li>
-              <li><img src="images/icons/lyricstudio.svg" alt="" loading="lazy">LyricStudio</li>
+              <li><img src="images/icons/lyricstudio.svg" alt="" loading="lazy">LyricStudio<small class="vt-paid" data-i="vt-paid">De pago</small></li>
               <li><img src="images/icons/open3dp.png" alt="" loading="lazy">Open3DP</li>
               <li><img src="images/icons/mirage.png" alt="" loading="lazy">Mirage</li>
               <li><img src="images/icons/gameviewer.png" alt="" loading="lazy">Game Viewer</li>
@@ -1486,12 +1487,12 @@ body.app-minimized .author-credit { display: inline-block; }
       's-sociales': 'Sociales',
       's-ultclip': 'Últimos clips',
       's-ultvid': 'Últimos videos',
-      'vt-pill': 'Nuevo',
+      'vt-pill': 'Nuevo', 'vt-paid': 'De pago',
       'vt-title': 'Todas mis herramientas, <span>en un solo lugar</span>',
       'vt-desc': 'Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.',
-      'vt-f1': '9 herramientas', 'vt-f2': 'Sin registro', 'vt-f3': 'Sin anuncios', 'vt-f4': 'Código abierto',
+      'vt-f1': '9 herramientas', 'vt-f2': 'Sin registro', 'vt-f3': 'Sin anuncios', 'vt-f4': 'Casi todas de código abierto',
       'vt-cta': 'Ir a vtools.lat →',
-      'vt-d': 'Todas mis herramientas gratis, ahora en un solo lugar.',
+      'vt-d': 'Todas mis herramientas, ahora en un solo lugar.',
       'l-sol': 'Mis herramientas ahora tienen su propia página.',
       't-contenido': 'Contenido',
       't-dev': 'Desarrollador',
@@ -1617,12 +1618,12 @@ body.app-minimized .author-credit { display: inline-block; }
       's-sociales': 'Socials',
       's-ultclip': 'Latest clips',
       's-ultvid': 'Latest videos',
-      'vt-pill': 'New',
+      'vt-pill': 'New', 'vt-paid': 'Paid',
       'vt-title': 'All my tools, <span>in one place</span>',
       'vt-desc': 'My tools now live on their own site: cleaner, faster and made to be used, not just looked at. Open it, use it, done.',
-      'vt-f1': '9 tools', 'vt-f2': 'No signup', 'vt-f3': 'No ads', 'vt-f4': 'Open source',
+      'vt-f1': '9 tools', 'vt-f2': 'No signup', 'vt-f3': 'No ads', 'vt-f4': 'Mostly open source',
       'vt-cta': 'Go to vtools.lat →',
-      'vt-d': 'All my free tools, now in one place.',
+      'vt-d': 'All my tools, now in one place.',
       'l-sol': 'My tools now have their own site.',
       't-contenido': 'Content',
       't-dev': 'Developer',
