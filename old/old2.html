@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valen web</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-a: #071527;
+  --bg-b: #0b2447;
+  --bar-bg: rgba(5, 47, 74, 0.92);
+  --panel-bg: rgba(9, 58, 92, 0.86);
+  --item-bg: rgba(13, 74, 112, 0.75);
+  --item-hover: rgba(20, 96, 143, 0.9);
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #eef4fb;
+  --muted: #9db6d6;
+  --purple: #9c85e0;
+  --purple-soft: rgba(156, 133, 224, 0.16);
+  --orange: #ef8f4d;
+  --orange-soft: rgba(239, 143, 77, 0.14);
+  --blue: #6fb8ea;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background-image:
+    linear-gradient(180deg, rgba(4,10,14,0.4), rgba(5,14,18,0.55) 55%, rgba(6,18,22,0.72)),
+    url('../images/fondo.jpg');
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: inherit; }
+
+.page {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+  width: 100%;
+}
+.window-wrap {
+  flex: 1 1 62%;
+  display: flex;
+  align-items: stretch;
+  padding: 20px 40px;
+  min-width: 0;
+}
+.window { width: 100%; display: flex; flex-direction: column; }
+
+/* ---- WINDOW ---- */
+.window {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px -12px rgba(0,0,0,0.55);
+  border: 1px solid var(--border);
+}
+
+/* ---- BARRA ÚNICA (nav + estado, todo en una línea) ---- */
+.topbar {
+  background: var(--bar-bg);
+  backdrop-filter: blur(6px);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 40;
+}
+.window-dots { display: flex; gap: 6px; margin-right: 6px; }
+.window-dots span { width: 8px; height: 8px; border-radius: 50%; display: block; }
+.window-dots span:nth-child(1) { background: var(--orange); }
+.window-dots span:nth-child(2) { background: var(--purple); }
+.window-dots span:nth-child(3) { background: var(--blue); }
+
+.toplinks { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-item { position: relative; }
+.toplink {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+  color: var(--muted);
+  padding: 7px 12px;
+  border-radius: 8px;
+  transition: all 0.18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.toplink:hover { background: var(--item-hover); color: var(--text); }
+.toplink.active { background: var(--purple); color: #fff; }
+.toplink .caret { font-size: 0.6rem; opacity: 0.7; transition: transform 0.18s; }
+.nav-item:hover .caret { transform: rotate(180deg); }
+
+/* ---- DROPDOWN ("subcarpetas") ---- */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
+  background: #0a3153;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px;
+  box-shadow: 0 16px 34px -10px rgba(0,0,0,0.65);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+  z-index: 30;
+}
+.nav-item:hover .dropdown,
+.nav-item:focus-within .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.dropdown-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 6px 10px 3px;
+}
+.dropdown-item {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.dropdown-item:hover { background: var(--item-hover); }
+.dropdown-divider { height: 1px; background: var(--border); margin: 6px 4px; }
+
+/* ---- SUBMENÚ anidado (carpeta dentro de carpeta, se abre a la derecha) ---- */
+.dropdown-subitem { position: relative; }
+.dropdown-item.has-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dropdown-item.has-sub::after { content: '›'; opacity: 0.55; }
+.submenu {
+  position: absolute;
+  top: -7px;
+  left: 100%;
+  margin-left: 6px;
+  min-width: 190px;
+  background: #0a3153;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px;
+  box-shadow: 0 16px 34px -10px rgba(0,0,0,0.65);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-6px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+  z-index: 31;
+}
+.dropdown-subitem:hover .submenu,
+.dropdown-subitem:focus-within .submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+  padding: 6px 10px;
+}
+.incident-counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.incident-counter .num {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--orange);
+}
+.incident-counter .label {
+  font-size: 0.58rem;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+}
+.lang-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lang-btn:hover { background: var(--item-hover); color: var(--text); }
+
+/* ---- MAIN WINDOW PANEL ---- */
+.main-window {
+  background: var(--panel-bg);
+  backdrop-filter: blur(6px);
+  padding: 56px 48px 32px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+.main-content { display: flex; flex-direction: column; }
+.route { display: none; flex-direction: column; }
+.route.active { display: flex; }
+
+/* ---- BREADCRUMB ---- */
+.breadcrumb {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+/* ---- CONTENT ---- */
+h1.page-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 2.9rem;
+  line-height: 1.08;
+  margin-bottom: 14px;
+}
+.lead {
+  color: var(--muted);
+  font-size: 1.12rem;
+  max-width: 540px;
+  margin-bottom: 34px;
+}
+h2.section-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin: 32px 0 14px;
+  color: var(--blue);
+}
+
+/* ---- BUTTONS ---- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--orange);
+  color: #241305;
+  text-decoration: none;
+  padding: 11px 22px;
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); background: #ffa367; }
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--item-bg);
+  color: var(--text);
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.btn-outline:hover { background: var(--item-hover); }
+
+/* ---- HUB CARD GRID ---- */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 18px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.18s ease;
+}
+.card:hover { background: var(--item-hover); transform: translateY(-3px); }
+.card-emoji { font-size: 1.6rem; margin-bottom: 2px; }
+.card-title { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.02rem; }
+.card-desc { color: var(--muted); font-size: 0.82rem; }
+.motto {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--purple);
+  margin-top: 38px;
+  text-align: center;
+}
+.motto .w {
+  display: inline-block;
+  animation: mottoWave 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.07s);
+}
+@keyframes mottoWave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) { .motto .w { animation: none; } }
+
+/* ---- ARCHIVADO: elementos ocultos pero conservados. Para restaurarlos, borrá esta regla (y los atributos data-archived). ---- */
+[data-archived] { display: none !important; }
+
+/* ---- Nuevas actualizaciones ---- */
+.updates { margin-top: 56px; }
+.upd-head { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.upd-head::before, .upd-head::after {
+  content: ""; flex: 1; max-width: 110px; height: 2px; border-radius: 2px;
+}
+.upd-head::before { background: linear-gradient(90deg, transparent, var(--purple)); }
+.upd-head::after { background: linear-gradient(270deg, transparent, var(--orange)); }
+.upd-title {
+  font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.9rem; line-height: 1.15;
+  letter-spacing: 0.02em; text-align: center;
+  background: linear-gradient(90deg, var(--purple), var(--blue), var(--orange), var(--blue), var(--purple));
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgba(156, 133, 224, 0.4));
+  animation: updShine 6s ease-in-out infinite alternate;
+}
+@keyframes updShine { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .upd-title { animation: none; } }
+.upd-sub { color: var(--muted); font-size: 0.92rem; text-align: center; margin: 6px auto 24px; }
+.upd-list { position: relative; list-style: none; display: flex; flex-direction: column; gap: 10px; padding-left: 24px; }
+.upd-list::before {
+  content: ""; position: absolute; left: 5px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--purple), var(--orange)); opacity: 0.55;
+}
+.upd-item {
+  position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--item-bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; transition: background 0.18s, transform 0.18s;
+}
+.upd-item:hover { background: var(--item-hover); transform: translateX(3px); }
+.upd-item::before {
+  content: ""; position: absolute; left: -24px; top: 50%; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--purple); transform: translateY(-50%); box-shadow: 0 0 0 3px var(--purple-soft);
+}
+.upd-ico {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; overflow: hidden;
+  display: grid; place-items: center; font-size: 1.4rem; background: rgba(255, 255, 255, 0.06);
+}
+.upd-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.upd-body { flex: 1; min-width: 160px; }
+.upd-name { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1rem; }
+.upd-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+.upd-open { flex-shrink: 0; white-space: nowrap; }
+
+/* ---- Borde animado (tarjetas destacadas) ---- */
+.cd {
+  position: relative; margin-top: 26px; padding: 24px 18px; border-radius: 16px; text-align: center;
+  overflow: hidden; background: #0a2747; border: 1px solid var(--border);
+}
+.cd::before {
+  content: ""; position: absolute; inset: -80%;
+  background: conic-gradient(from 0deg, transparent 0 68%, rgba(156, 133, 224, 0.55) 84%, rgba(239, 143, 77, 0.45) 92%, transparent 100%);
+  animation: cdSpin 7s linear infinite;
+}
+.cd::after {
+  content: ""; position: absolute; inset: 1.5px; border-radius: 14.5px;
+  background: radial-gradient(circle at 50% 0%, rgba(156, 133, 224, 0.2), transparent 65%), #0a2747;
+}
+.cd > * { position: relative; z-index: 1; }
+.cd-pill { padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; background: linear-gradient(90deg, var(--purple), var(--orange)); color: #0a2747; letter-spacing: 0.02em; }
+.cd-head { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.15rem; }
+.cd-head img { width: 30px; height: 30px; border-radius: 8px; }
+.cd-title { margin: 14px 0 4px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.6rem; line-height: 1.15; }
+.cd-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
+@keyframes cdSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cd::before { animation: none; } }
+
+/* ---- Tarjeta destacada vtools ---- */
+.vt { margin-top: 8px; }
+.vt .cd-head img { border-radius: 8px; }
+.vt-title { margin: 14px 0 6px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.12; }
+.vt-title span { background: linear-gradient(90deg, var(--purple), var(--blue), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vt-desc { margin: 0 auto 18px; max-width: 460px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.vt-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.vt-facts li { padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: var(--text); background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+.vt-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(84px, 30%), 1fr)); gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+.vt-tools li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.74rem; font-weight: 700; color: var(--muted); transition: transform 0.18s, background 0.18s; }
+.vt-tools li:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); color: var(--text); }
+.vt-tools img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
+.vt-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; }
+@media (prefers-reduced-motion: reduce) { .vt-tools li { transition: none; } }
+@media (max-width: 560px) { .vt { padding: 20px 12px; } .vt-tools { gap: 6px; } .vt-tools li { padding: 8px 4px; font-size: 0.68rem; } .vt-tools img { width: 26px; height: 26px; } .vt-facts li { font-size: 0.72rem; } }
+
+/* ---- SIMPLE LIST (leaf pages) ---- */
+.simple-list { display: flex; flex-direction: column; gap: 8px; }
+.simple-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 16px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.18s;
+}
+.simple-item:hover { background: var(--item-hover); }
+.simple-item-title { font-weight: 700; font-size: 0.92rem; }
+.simple-item-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); }
+.simple-item-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: var(--text);
+  background: rgba(0,0,0,0.2);
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---- STAT ROW ---- */
+.stat-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 26px; }
+.stat-chip {
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 16px;
+  text-align: center;
+  flex: 1;
+  min-width: 88px;
+}
+.stat-num { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+.stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; color: var(--muted); letter-spacing: 0.5px; }
+
+/* ---- FOOTER ---- */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.footer-brand { font-family: 'Baloo 2', sans-serif; font-weight: 700; }
+.footer-copy { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; }
+
+/* ---- MASCOT: columna derecha, fija al borde inferior de la pantalla al hacer scroll ---- */
+.mascot-dock {
+  display: none;
+  flex: 0 0 38%;
+  align-items: flex-end;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  padding: 20px 24px 0;
+}
+.mascot-dock img {
+  height: 100%;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(0,0,0,0.4));
+}
+@media (min-width: 900px) { .mascot-dock { display: flex; } }
+
+@media (max-width: 560px) {
+  h1.page-title { font-size: 1.8rem; }
+  .window-bar { flex-wrap: wrap; gap: 8px; }
+}
+
+/* ======================================================
+   COMPONENTES NUEVOS — contenido real por sección
+====================================================== */
+
+/* botón grande estilo "suscribite" */
+.btn-subscribe {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  background: #ff2c2c;
+  color: #fff;
+  text-decoration: none;
+  padding: 14px 30px;
+  border-radius: 999px;
+  transition: all 0.2s;
+  box-shadow: 0 8px 20px -8px rgba(255,44,44,0.55);
+}
+.btn-subscribe:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+.hint-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 20px;
+  line-height: 1.8;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.hint-text code {
+  background: rgba(255,255,255,0.1);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text);
+}
+
+/* Twitch embed */
+.twitch-embed-wrap {
+  margin: 22px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.twitch-embed-wrap iframe { display: block; width: 100%; }
+
+/* Artwork gallery */
+.art-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.art-item { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--item-bg); cursor: pointer; transition: transform 0.18s; }
+.art-item:hover { transform: scale(1.03); }
+.art-item img { width: 100%; height: 150px; object-fit: cover; display: block; }
+
+/* Lightbox */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,8,14,0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 40px 20px;
+}
+.lightbox-overlay.open { display: flex; }
+.lightbox-content { max-width: 90vw; max-height: 88vh; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.lightbox-content img { max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 10px; box-shadow: 0 20px 50px -10px rgba(0,0,0,0.7); }
+.lightbox-caption { font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: var(--text); text-align: center; max-width: 600px; }
+.lightbox-close {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.lightbox-close:hover { background: var(--item-hover); }
+
+/* Tema rojo para Código: Determinación */
+.window, .topbar, .main-window { transition: background 0.35s ease; }
+.window.theme-red .topbar { background: rgba(94,10,10,0.93); }
+.window.theme-red .main-window { background: rgba(72,9,9,0.87); }
+.window.theme-red .toplink.active { background: #d92626; }
+.window.theme-red .card,
+.window.theme-red .simple-item,
+.window.theme-red .item-bg-el { background: rgba(58,10,10,0.55); }
+
+.challenge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+.challenge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 14px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #fff;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  transition: transform 0.18s;
+}
+.challenge-box:hover { transform: translateY(-3px); }
+.challenge-tiktok { background: #ff0050; }
+.challenge-youtube { background: #ff2c2c; }
+.challenge-icon { font-size: 1.7rem; }
+.challenge-sub { font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+
+/* Tool cards (edición de video) */
+.tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+.tool-card {
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 26px 24px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.2s;
+  display: block;
+}
+.tool-card:hover { background: var(--item-hover); transform: translateY(-3px); }
+.tool-icon { font-size: 1.8rem; margin-bottom: 10px; }
+.tool-name { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.15rem; }
+.tool-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--orange); letter-spacing: 1.5px; margin: 6px 0 12px; }
+.tool-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 12px; }
+.tool-features { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.tool-features li { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--muted); padding-left: 14px; position: relative; }
+.tool-features li::before { content: '›'; position: absolute; left: 0; color: var(--blue); }
+
+/* Engines accordion */
+.engine-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.engine-row { background: var(--item-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.engine-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: left;
+}
+.engine-icon { font-size: 1.3rem; }
+.engine-name { flex: 1; }
+.engine-caret { font-size: 0.7rem; color: var(--muted); transition: transform 0.2s; }
+.engine-row.open .engine-caret { transform: rotate(180deg); }
+.engine-body { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+.engine-row.open .engine-body { max-height: 220px; }
+.engine-body p { padding: 0 16px 16px; color: var(--muted); font-size: 0.85rem; line-height: 1.7; }
+
+/* Engines: grupos desplegables (Código / Engines) */
+.eng-group { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 14px; margin-top: 14px; overflow: hidden; }
+.eng-group-head {
+  width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  background: none; border: none; color: var(--text); cursor: pointer; text-align: left;
+  font-family: 'Baloo 2', sans-serif; transition: background 0.18s;
+}
+.eng-group-head:hover { background: var(--item-hover); }
+.eng-group-icon { font-size: 1.5rem; }
+.eng-group-text { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.eng-group-title { font-weight: 800; font-size: 1.2rem; }
+.eng-group-sub { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+.eng-group.open > .eng-group-head .engine-caret { transform: rotate(180deg); }
+.eng-group-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.eng-group.open > .eng-group-body { grid-template-rows: 1fr; }
+.eng-group-inner { overflow: hidden; min-height: 0; padding: 0 14px; visibility: hidden; transition: visibility 0s 0.3s; }
+.eng-group.open > .eng-group-body > .eng-group-inner { visibility: visible; transition-delay: 0s; }
+.eng-group-inner > .engine-list { margin: 0 0 14px; }
+@media (prefers-reduced-motion: reduce) { .eng-group-body, .eng-group-inner { transition: none; } }
+
+/* Juegos — cards listas para completar en HTML */
+.game-card {
+  background: var(--item-bg);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.game-card-img {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 1.6rem;
+}
+.game-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.game-card-title { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 0.9rem; }
+.game-card-desc { color: var(--muted); font-size: 0.74rem; line-height: 1.5; }
+.game-card .btn-outline { font-size: 0.7rem; padding: 7px 12px; align-self: flex-start; margin-top: auto; }
+
+.games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+
+/* Traducciones — cards con portada vertical 219x298 */
+.trad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 219px)); gap: 14px; margin-top: 10px; }
+.trad-card {
+  background: var(--item-bg);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 219px;
+}
+.trad-card-img {
+  aspect-ratio: 219 / 298;
+  width: 100%;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 1.6rem;
+}
+.trad-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.trad-card-title { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 0.88rem; }
+.trad-badge { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:0.65rem; font-weight:800; vertical-align:middle; border:1px solid; }
+.trad-badge.human { color:#2ecc71; border-color:#2ecc71; background:rgba(46,204,113,0.12); }
+
+.trad-card-desc { color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
+.trad-card .btn-outline { font-size: 0.7rem; padding: 7px 12px; align-self: flex-start; margin-top: auto; }
+
+
+
+/* Etiquetas de motor / tecnología */
+.tech-tags { display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 4px; }
+.tech-tag { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:0.64rem; font-weight:800; letter-spacing:0.02em; color:var(--muted); border:1px solid var(--border); background:rgba(255,255,255,0.04); white-space:nowrap; }
+.tech-tag img { width:0.85rem; height:0.85rem; object-fit:contain; }
+
+/* Soluciones */
+.solutions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
+.solution-mini { background: var(--item-bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }
+.solution-mini .btn-outline { margin-top: auto; align-self: flex-start; }
+.solution-mini-empty { border-style: dashed; opacity: 0.6; }
+.solution-mini-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+}
+.solution-mini-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.solution-mini-name { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1rem; margin-bottom: 6px; }
+.solution-mini-desc { color: var(--muted); font-size: 0.8rem; margin-bottom: 8px; line-height: 1.5; }
+.solution-mini .tech-tags { margin-bottom: 12px; }
+
+/* Links — grid de íconos */
+.links-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; margin-top: 10px; }
+.link-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 10px;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.2s;
+}
+.link-icon-item:hover { background: var(--item-hover); transform: translateY(-3px); }
+.link-icon-item svg, .link-icon-item img { width: 26px; height: 26px; }
+.link-icon-item span { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; }
+
+@media (max-width: 640px) {
+  .tool-grid, .challenge-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- MINIMIZAR VENTANA (click en los circulitos) ---- */
+.window-dots span { cursor: pointer; transition: transform 0.15s ease, opacity 0.15s ease; }
+.window-dots span:hover { transform: scale(1.25); opacity: 0.85; }
+
+body.app-minimized .page { display: none; }
+
+.minimized-tab {
+  display: none;
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  align-items: center;
+  gap: 8px;
+  background: var(--bar-bg);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  box-shadow: 0 16px 34px -10px rgba(0,0,0,0.65);
+  cursor: pointer;
+  z-index: 999;
+  user-select: none;
+}
+.minimized-tab:hover { background: var(--item-hover); }
+.minimized-tab .tab-dots { display: flex; gap: 5px; }
+.minimized-tab .tab-dots span { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.minimized-tab .tab-dots span:nth-child(1) { background: var(--orange); }
+.minimized-tab .tab-dots span:nth-child(2) { background: var(--purple); }
+.minimized-tab .tab-dots span:nth-child(3) { background: var(--blue); }
+
+body.app-minimized .minimized-tab { display: flex; }
+
+.author-credit {
+  display: none;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  color: var(--text);
+  background: rgba(5, 47, 74, 0.55);
+  backdrop-filter: blur(4px);
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.4px;
+  text-decoration: none;
+  z-index: 999;
+}
+.author-credit:hover { background: rgba(20, 96, 143, 0.65); }
+body.app-minimized .author-credit { display: inline-block; }
+
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="window-wrap">
+  <div class="window">
+    <div class="topbar">
+      <div class="window-dots">
+        <span onclick="minimizeApp()" title="Minimizar"></span>
+        <span onclick="minimizeApp()" title="Minimizar"></span>
+        <span onclick="minimizeApp()" title="Minimizar"></span>
+      </div>
+
+      <nav class="toplinks">
+        <a href="#" class="toplink" data-route="home" data-i="nav-home">Inicio</a>
+
+        <div class="nav-item">
+          <a href="#contenido" class="toplink" data-route="contenido" data-i="nav-contenido">Contenido <span class="caret">▾</span></a>
+          <div class="dropdown">
+            <a href="#contenido/artwork" class="dropdown-item">🎨 Artwork</a>
+            <div class="dropdown-subitem" data-archived>
+              <a href="#contenido/nyxrar" class="dropdown-item has-sub">📁 Nyx.rar</a>
+              <div class="submenu">
+                <a href="#contenido/nyxrar/youtube" class="dropdown-item">▶️ YouTube</a>
+                <a href="#contenido/nyxrar/twitch" class="dropdown-item">🟣 Twitch</a>
+                <a href="#contenido/nyxrar/tiktok" class="dropdown-item">🎵 TikTok</a>
+                <a href="#contenido/artwork" class="dropdown-item">🎨 Artwork</a>
+              </div>
+            </div>
+            <div class="dropdown-divider" data-archived></div>
+            <a href="#contenido/determinacion" class="dropdown-item" data-i="dd-det">📱 Código: Determinación</a>
+            <a href="#contenido/edicion" class="dropdown-item" data-i="dd-edicion">✂️ Edición de video</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a href="#desarrollador" class="toplink" data-route="desarrollador" data-i="nav-dev">Desarrollador <span class="caret">▾</span></a>
+          <div class="dropdown">
+            <a href="#desarrollador/engines" class="dropdown-item" data-i="dd-engines">⚙️ Engines</a>
+            <div class="dropdown-subitem">
+              <a href="#desarrollador/proyectos" class="dropdown-item has-sub" data-i="dd-proyectos">🎮 Proyectos</a>
+              <div class="submenu">
+                <a href="#desarrollador/proyectos/juegos" class="dropdown-item" data-i="dd-juegos">🕹️ Juegos</a>
+                <a href="#desarrollador/proyectos/traducciones" class="dropdown-item" data-i="dd-trad">🌐 Traducciones</a>
+                <a href="#desarrollador/proyectos/soluciones" class="dropdown-item" data-i="dd-sol">🧩 Soluciones</a>
+              </div>
+            </div>
+            <a href="https://teamirage.valens429.site" target="_blank" class="dropdown-item">🌫️ Team Mirage</a>
+            <a href="#desarrollador/fun" class="dropdown-item">🎲 FUN</a>
+          </div>
+        </div>
+
+        <a href="#links" class="toplink" data-route="links" data-i="nav-links">Links</a>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="incident-counter" id="incidentWrap">
+          <span class="num" id="incidentDays">0</span>
+          <span class="label" data-i="incident-label">DÍAS SIN<br>INCIDENTES</span>
+        </div>
+        <span class="page-tag" id="pageTag" style="display:none;"></span>
+        <button class="lang-btn" id="langBtn">🌐 ES</button>
+      </div>
+    </div>
+
+    <div class="main-window">
+      <div class="main-content">
+        <div class="breadcrumb" id="breadcrumb" style="display:none;"></div>
+
+        <!-- ============== INICIO ============== -->
+        <div class="route active" data-route="">
+          <h1 class="page-title" data-i="hero-title">¡Hola! Soy Valen 👋</h1>
+          <p class="lead" data-i="hero-lead">Hago streams, subo videos, programo jueguitos y ando metido en mil proyectos a la vez.</p>
+          <div class="card-grid">
+            <a href="#contenido" class="card">
+              <span class="card-emoji">🎬</span>
+              <span class="card-title" data-i="card-contenido-t">Contenido</span>
+              <span class="card-desc" data-i="card-contenido-d">YouTube, Twitch, TikTok, arte y más</span>
+            </a>
+            <a href="#desarrollador" class="card">
+              <span class="card-emoji">💻</span>
+              <span class="card-title" data-i="card-dev-t">Desarrollador</span>
+              <span class="card-desc" data-i="card-dev-d">Engines, proyectos y mi equipo</span>
+            </a>
+            <a href="#links" class="card">
+              <span class="card-emoji">🔗</span>
+              <span class="card-title" data-i="card-links-t">Links</span>
+              <span class="card-desc" data-i="card-links-d">Todas mis redes y contacto</span>
+            </a>
+          </div>
+          <p class="motto" id="motto"></p>
+          <section class="updates">
+            <div class="upd-head"><h2 class="upd-title" data-i="upd-title">Nuevas actualizaciones</h2></div>
+            <p class="upd-sub" data-i="upd-sub">Lo último que le sumé al sitio.</p>
+            <div class="cd vt">
+              <div class="cd-head"><img src="../images/icons/vtools.svg" alt="">vtools.lat <span class="cd-pill" data-i="vt-pill">Nuevo</span></div>
+              <h3 class="vt-title" data-i="vt-title">Todas mis herramientas, <span>en un solo lugar</span></h3>
+              <p class="vt-desc" data-i="vt-desc">Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.</p>
+              <ul class="vt-facts">
+                <li data-i="vt-f1">8 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Código abierto</li>
+              </ul>
+              <ul class="vt-tools" aria-label="Herramientas en vtools.lat">
+                <li><img src="../images/icons/qr.png" alt="" loading="lazy">QrGen</li>
+                <li><img src="../images/icons/Weita.png" alt="" loading="lazy">Weita</li>
+                <li><img src="../images/icons/p2pc.png" alt="" loading="lazy">P2PC</li>
+                <li><img src="../images/icons/dropmail.png" alt="" loading="lazy">DropMail</li>
+                <li><img src="../images/icons/api-aic.svg" alt="" loading="lazy">Api AIC</li>
+                <li><img src="../images/icons/open3dp.png" alt="" loading="lazy">Open3DP</li>
+                <li><img src="../images/icons/mirage.png" alt="" loading="lazy">Mirage</li>
+                <li><img src="../images/icons/gameviewer.png" alt="" loading="lazy">Game Viewer</li>
+              </ul>
+              <div class="vt-cta"><a href="https://vtools.lat" target="_blank" rel="noopener" class="btn-primary" data-i="vt-cta">Ir a vtools.lat →</a></div>
+            </div>
+            <div class="cd">
+              <div class="cd-head"><img src="../images/icons/lyricstudio.svg" alt="LyricStudio"><span class="cd-pill" data-i="cd-badge">¡Ya disponible!</span></div>
+              <h3 class="cd-title" data-i="cd-title">LyricStudio ya salió</h3>
+              <p class="cd-desc" data-i="cd-desc">Creá videos con subtítulos desde archivos .LRC/.SRT.</p>
+              <a id="cdDone" class="btn-outline" href="https://lyricstudio.site" target="_blank" rel="noopener" data-i="cd-done">Abrir LyricStudio →</a>
+            </div>
+          </section>
+        </div>
+
+        <!-- ============== CONTENIDO (hub) ============== -->
+        <div class="route" data-route="contenido">
+          <h1 class="page-title" data-i="t-contenido">Contenido</h1>
+          <p class="lead" data-i="l-contenido">Todo lo que hago frente a cámara y detrás de pantalla.</p>
+          <div class="card-grid">
+            <a href="#contenido/artwork" class="card"><span class="card-emoji">🎨</span><span class="card-title">Artwork</span><span class="card-desc" data-i="c-art-d">Dibujos y arte</span></a>
+            <a href="#contenido/nyxrar" class="card" data-archived><span class="card-emoji">🎥</span><span class="card-title">Nyx.rar</span><span class="card-desc" data-i="c-nyx-d">Mi marca de creador — YouTube, Twitch, TikTok, arte</span></a>
+            <a href="#contenido/determinacion" class="card"><span class="card-emoji">📱</span><span class="card-title">Código Determinación</span><span class="card-desc" data-i="c-det-d">Mi canal de Undertale/Deltarune</span></a>
+            <a href="#contenido/edicion" class="card"><span class="card-emoji">✂️</span><span class="card-title" data-i="c-edi-t">Edición de video</span><span class="card-desc" data-i="c-edi-d">Las herramientas que uso</span></a>
+          </div>
+        </div>
+
+        <!-- ============== NYX.RAR (hub) — ARCHIVADA: oculta del menú y de las tarjetas, pero las rutas siguen existiendo ============== -->
+        <div class="route" data-route="contenido/nyxrar">
+          <h1 class="page-title">Nyx.rar</h1>
+          <p class="lead" data-i="l-nyx">Mi marca de creador de contenido. Elegí por dónde entrar.</p>
+          <div class="card-grid">
+            <a href="#contenido/nyxrar/youtube" class="card"><span class="card-emoji">▶️</span><span class="card-title">YouTube</span><span class="card-desc" data-i="c-yt-d">Mis videos</span></a>
+            <a href="#contenido/nyxrar/twitch" class="card"><span class="card-emoji">🟣</span><span class="card-title">Twitch</span><span class="card-desc" data-i="c-tw-d">Streams en vivo</span></a>
+            <a href="#contenido/nyxrar/tiktok" class="card"><span class="card-emoji">🎵</span><span class="card-title">TikTok</span><span class="card-desc" data-i="c-tk-d">Clips cortos</span></a>
+            <a href="#contenido/artwork" class="card"><span class="card-emoji">🎨</span><span class="card-title">Artwork</span><span class="card-desc" data-i="c-art-d">Dibujos y arte</span></a>
+          </div>
+        </div>
+
+        <div class="route" data-route="contenido/nyxrar/youtube">
+          <h1 class="page-title">YouTube</h1>
+          <p class="lead" data-i="l-yt">Mis videos, streams editados y clips.</p>
+          <a href="https://www.youtube.com/@Valens429VODs?sub_confirmation=1" target="_blank" class="btn-subscribe" data-i="btn-sub">🔴 Suscribite</a>
+          <h2 class="section-title" data-i="s-ultvid">Últimos videos</h2>
+          <div class="simple-list" id="yt-video-list">
+            <div class="simple-item"><span class="simple-item-title">Video placeholder 1</span><span class="simple-item-tag" data-i="tag-prox">próx.</span></div>
+            <div class="simple-item"><span class="simple-item-title">Video placeholder 2</span><span class="simple-item-tag" data-i="tag-prox">próx.</span></div>
+          </div>
+        </div>
+
+        <div class="route" data-route="contenido/nyxrar/twitch">
+          <h1 class="page-title">Twitch</h1>
+          <p class="lead" data-i="l-tw">Streams en vivo de visual novels, juegos indie y gamedev.</p>
+          <a href="https://www.twitch.tv/nyxr_ar" target="_blank" class="btn-subscribe" style="background:#9147ff;" data-i="btn-tw">🟣 Seguir en Twitch</a>
+          <div class="twitch-embed-wrap">
+            <iframe src="https://player.twitch.tv/?channel=nyxr_ar&parent=valens429.site&parent=localhost&muted=true" height="280" width="100%" frameborder="0" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <div class="route" data-route="contenido/nyxrar/tiktok">
+          <h1 class="page-title">TikTok</h1>
+          <p class="lead" data-i="l-tk">Clips cortos y momentos random.</p>
+          <a href="https://www.tiktok.com/@nyx.rar" target="_blank" class="btn-subscribe" style="background:#ff0050;" data-i="btn-tk">🎵 Seguir en TikTok</a>
+          <h2 class="section-title" data-i="s-ultclip">Últimos clips</h2>
+          <div class="simple-list">
+            <div class="simple-item"><span class="simple-item-title">Clip placeholder 1</span><span class="simple-item-tag" data-i="tag-prox">próx.</span></div>
+            <div class="simple-item"><span class="simple-item-title">Clip placeholder 2</span><span class="simple-item-tag" data-i="tag-prox">próx.</span></div>
+          </div>
+        </div>
+
+        <div class="route" data-route="contenido/artwork">
+          <h1 class="page-title">Artwork</h1>
+          <p class="lead" data-i="l-art">¡¡Artwork el cual me hicieron, Muchisimas Gracias!!</p>
+          <div class="art-gallery" id="artGallery"></div>
+        </div>
+
+        <!-- ============== CÓDIGO: DETERMINACIÓN ============== -->
+        <div class="route" data-route="contenido/determinacion">
+          <h1 class="page-title">🔴 Código Determinación</h1>
+          <p class="lead" data-i="l-det1">Mi canal de Undertale/Deltarune.</p>
+          <!-- Editá este texto directo en el HTML -->
+          <p class="lead" data-i="l-det2">Código Determinación nació como un reto personal: 1 video/short diario de Undertale/Deltarune. El reto ya terminó, pero el canal sigue activo.</p>
+          <div class="challenge-grid">
+            <a href="https://www.tiktok.com/@codigo_determinacion/" id="det-tiktok-link" target="_blank" class="challenge-box challenge-tiktok">
+              <span class="challenge-icon">🎵</span>
+              <span class="challenge-label" data-i="ch-label">Sigue el canal</span>
+              <span class="challenge-sub" data-i="ch-tk">en TikTok</span>
+            </a>
+            <a href="https://www.youtube.com/@CodigoDeterminacion" id="det-youtube-link" target="_blank" class="challenge-box challenge-youtube">
+              <span class="challenge-icon">▶️</span>
+              <span class="challenge-label" data-i="ch-label">Sigue el canal</span>
+              <span class="challenge-sub" data-i="ch-yt">en YouTube</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- ============== EDICIÓN DE VIDEO ============== -->
+        <div class="route" data-route="contenido/edicion">
+          <h1 class="page-title" data-i="t-edi">Edición de video</h1>
+          <p class="lead" data-i="l-edi">Las herramientas que uso para editar.</p>
+          <div class="tool-grid">
+            <a href="https://filmora.wondershare.com" target="_blank" class="tool-card">
+              <div class="tool-icon"><img src="../images/icons/Filmora.png" alt="Filmora" style="width:1.8rem;height:1.8rem;object-fit:contain;"></div>
+              <div class="tool-name">Wondershare Filmora</div>
+              <div class="tool-tag" data-i="tool1-tag">EDICIÓN PRINCIPAL</div>
+              <p class="tool-desc" data-i="tool1-desc">Mi software principal de edición. Interfaz limpia, timeline intuitivo y efectos de calidad sin complicarse con software profesional pesado.</p>
+              <ul class="tool-features">
+                <li data-i="tool1-f1">Edición multicapa con transiciones personalizadas</li>
+                <li data-i="tool1-f2">Efectos de color grading y LUTs</li>
+                <li data-i="tool1-f3">Keyframes para animaciones de texto y títulos</li>
+                <li data-i="tool1-f4">Audio ducking y mixer integrado</li>
+                <li data-i="tool1-f5">Screen recorder + editor en uno</li>
+              </ul>
+            </a>
+            <a href="https://clipchamp.com" target="_blank" class="tool-card">
+              <div class="tool-icon"><img src="../images/icons/Clipchamp.png" alt="Clipchamp" style="width:1.8rem;height:1.8rem;object-fit:contain;"></div>
+              <div class="tool-name">Microsoft Clipchamp</div>
+              <div class="tool-tag" data-i="tool2-tag">EDICIÓN RÁPIDA / CLIPS</div>
+              <p class="tool-desc" data-i="tool2-desc">Para ediciones rápidas, clips de Twitch y contenido de formato corto. Directamente en el navegador, sin instalar nada.</p>
+              <ul class="tool-features">
+                <li data-i="tool2-f1">Edición en browser — sin instalación</li>
+                <li data-i="tool2-f2">Clips de Twitch listos para TikTok/Shorts</li>
+                <li data-i="tool2-f3">Templates para contenido de formato corto</li>
+                <li data-i="tool2-f4">Integración nativa con OneDrive</li>
+                <li data-i="tool2-f5">Exportación directa a redes sociales</li>
+              </ul>
+            </a>
+          </div>
+        </div>
+
+        <!-- ============== DESARROLLADOR (hub) ============== -->
+        <div class="route" data-route="desarrollador">
+          <h1 class="page-title" data-i="t-dev">Desarrollador</h1>
+          <p class="lead" data-i="l-dev">Engines, proyectos y con quién los hago.</p>
+          <div class="card-grid">
+            <a href="#desarrollador/engines" class="card"><span class="card-emoji">⚙️</span><span class="card-title">Engines</span><span class="card-desc" data-i="c-eng-d">Con qué programo</span></a>
+            <a href="#desarrollador/proyectos" class="card"><span class="card-emoji">🎮</span><span class="card-title" data-i="c-proy-t">Proyectos</span><span class="card-desc" data-i="c-proy-d">Juegos y soluciones</span></a>
+            <a href="https://teamirage.valens429.site" target="_blank" class="card"><span class="card-emoji">🌫️</span><span class="card-title">Team Mirage</span><span class="card-desc" data-i="c-tm-d">Mi equipo de devs</span></a>
+            <a href="#desarrollador/fun" class="card"><span class="card-emoji">🎲</span><span class="card-title">FUN</span><span class="card-desc" data-i="c-fun-d">Minijuegos</span></a>
+          </div>
+        </div>
+
+        <div class="route" data-route="desarrollador/engines">
+          <h1 class="page-title">Engines</h1>
+          <p class="lead" data-i="l-eng">Con qué motores y lenguajes trabajo, según el proyecto.</p>
+          <div class="eng-group" data-group="code">
+            <button class="eng-group-head" onclick="toggleGroup('code')" aria-expanded="false">
+              <span class="eng-group-icon">💻</span>
+              <span class="eng-group-text"><span class="eng-group-title" data-i="grp-code">Código</span><span class="eng-group-sub" data-i="grp-code-d">Lenguajes con los que trabajo</span></span>
+              <span class="engine-caret">▾</span>
+            </button>
+            <div class="eng-group-body"><div class="eng-group-inner">
+          <div class="engine-list">
+            <div class="engine-row" data-engine="code-js">
+              <button class="engine-head" onclick="toggleEngine('code-js')">
+                <span class="engine-icon"><img src="../images/icons/javascript.svg" alt="JavaScript" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">JavaScript</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-js">El lenguaje de la web. Lo uso para dar vida a las páginas: interacciones, animaciones y herramientas que corren directo en el navegador.</p></div>
+            </div>
+            <div class="engine-row" data-engine="code-html">
+              <button class="engine-head" onclick="toggleEngine('code-html')">
+                <span class="engine-icon"><img src="../images/icons/html5.svg" alt="HTML" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">HTML</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-html">La estructura de toda página web. Junto con CSS y JavaScript da forma a sitios como este.</p></div>
+            </div>
+            <div class="engine-row" data-engine="code-py">
+              <button class="engine-head" onclick="toggleEngine('code-py')">
+                <span class="engine-icon"><img src="../images/icons/python.svg" alt="Python" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">Python</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-code-py">Mi lenguaje base: scripts, automatizaciones y herramientas. También es la base de RenPy, que uso para las visual novels.</p></div>
+            </div>
+          </div>
+            </div></div>
+          </div>
+          <div class="eng-group" data-group="engines">
+            <button class="eng-group-head" onclick="toggleGroup('engines')" aria-expanded="false">
+              <span class="eng-group-icon">⚙️</span>
+              <span class="eng-group-text"><span class="eng-group-title" data-i="grp-eng">Engines</span><span class="eng-group-sub" data-i="grp-eng-d">Motores de juego</span></span>
+              <span class="engine-caret">▾</span>
+            </button>
+            <div class="eng-group-body"><div class="eng-group-inner">
+          <div class="engine-list">
+            <div class="engine-row" data-engine="renpy">
+              <button class="engine-head" onclick="toggleEngine('renpy')">
+                <span class="engine-icon"><img src="../images/icons/renpy.png" alt="RenPy" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">RenPy</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-py">Motor para crear visual novels: sistema de diálogos, ramas narrativas y manejo de sprites. Funciona sobre Python.</p></div>
+            </div>
+            <div class="engine-row" data-engine="clickteam">
+              <button class="engine-head" onclick="toggleEngine('clickteam')">
+                <span class="engine-icon"><img src="../images/icons/Clickteam.png" alt="Clickteam" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">Clickteam Fusion</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-ct">Desarrollo basado en eventos, sin escribir código tradicional. Muy usado para juegos 2D indie clásicos. Exporta a Windows, HTML5 y móvil.</p></div>
+            </div>
+            <div class="engine-row" data-engine="gamemaker">
+              <button class="engine-head" onclick="toggleEngine('gamemaker')">
+                <span class="engine-icon"><img src="../images/icons/Gamemaker.png" alt="GameMaker" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">GameMaker</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-gm">El motor detrás de Undertale, Hotline Miami y Spelunky. GML es específico del engine pero muy eficiente para 2D — pixel art, roguelikes, metroidvanias.</p></div>
+            </div>
+            <div class="engine-row" data-engine="unity">
+              <button class="engine-head" onclick="toggleEngine('unity')">
+                <span class="engine-icon"><img src="../images/icons/unity.svg" alt="Unity" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">Unity</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-un">El motor más completo del catálogo. C#, 2D y 3D, ecosistema enorme de assets. Exporta a más de 25 plataformas.</p></div>
+            </div>
+            <div class="engine-row" data-engine="godot">
+              <button class="engine-head" onclick="toggleEngine('godot')">
+                <span class="engine-icon"><img src="../images/icons/godot.svg" alt="Godot" style="width:1.3rem;height:1.3rem;object-fit:contain;vertical-align:middle;"></span>
+                <span class="engine-name">Godot</span>
+                <span class="engine-caret">▾</span>
+              </button>
+              <div class="engine-body"><p data-i="eng-go">Motor open source y gratuito con su propio lenguaje, GDScript, parecido a Python. Excelente para 2D, con soporte 3D. Es liviano y exporta a PC, móvil y web.</p></div>
+            </div>
+          </div>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="route" data-route="desarrollador/proyectos">
+          <h1 class="page-title" data-i="t-proy">Proyectos</h1>
+          <p class="lead" data-i="l-proy">Juegos, traducciones y herramientas que armé.</p>
+          <div class="card-grid">
+            <a href="#desarrollador/proyectos/juegos" class="card"><span class="card-emoji">🕹️</span><span class="card-title" data-i="c-jue-t">Juegos</span><span class="card-desc" data-i="c-jue-d">Lo que fui armando</span></a>
+            <a href="#desarrollador/proyectos/traducciones" class="card"><span class="card-emoji">🌐</span><span class="card-title" data-i="c-trad-t">Traducciones</span><span class="card-desc" data-i="c-trad-d">Proyectos traducidos</span></a>
+            <a href="#desarrollador/proyectos/soluciones" class="card"><span class="card-emoji">🧩</span><span class="card-title" data-i="c-sol-t">Soluciones</span><span class="card-desc" data-i="c-sol-d">Herramientas propias</span></a>
+          </div>
+        </div>
+
+        <div class="route" data-route="desarrollador/proyectos/juegos">
+          <h1 class="page-title" data-i="t-jue">Proyectos — Juegos</h1>
+          <!-- Cada .game-card es un slot listo: cambiá el emoji/comentario de .game-card-img por un <img src="../images/juegos/tu-imagen.png">, y editá título, descripción y el href del botón. -->
+          <div class="games-grid">
+            <div class="game-card">
+              <div class="game-card-img"><img src="../images/juegos/juego1.png" alt="Seii´s Crackhouse" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🎮'}))"></div>
+              <div class="game-card-title">Seii´s Crackhouse</div>
+              <div class="game-card-desc" data-i="g1-d">Version modificada de Raldis Crackhouse</div>
+              <div class="tech-tags"><span class="tech-tag"><img src="../images/icons/unity.svg" alt="">Unity</span></div>
+              <a href="https://gamejolt.com/games/SEIICRACKHOUSE/973565" class="btn-outline" data-i="btn-vermas">Ver más →</a>
+            </div>
+            <div class="game-card">
+              <div class="game-card-img"><img src="../images/juegos/juego2.png" alt="Papers Please España" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🎮'}))"></div>
+              <div class="game-card-title">Papers Please España</div>
+              <div class="game-card-desc" data-i="g2-d">Parodia de Papers Please</div>
+              <div class="tech-tags"><span class="tech-tag"><img src="../images/icons/Clickteam.png" alt="">Clickteam Fusion</span></div>
+              <a href="https://gamejolt.com/games/PAPERSPLEASECESP/997156" class="btn-outline" data-i="btn-vermas">Ver más →</a>
+            </div>
+            <div class="game-card">
+              <div class="game-card-img"><img src="../images/juegos/juego3.png" alt="Session Zero" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🎮'}))"></div>
+              <div class="game-card-title">Session Zero</div>
+              <div class="game-card-desc" data-i="g3-d">Terror psicologico tipo entrevista</div>
+              <div class="tech-tags"><span class="tech-tag"><img src="../images/icons/Clickteam.png" alt="">Clickteam Fusion</span></div>
+              <a href="https://gamejolt.com/games/SessionZero/1031786" class="btn-outline" data-i="btn-vermas">Ver más →</a>
+            </div>
+            <div class="game-card">
+              <div class="game-card-img"><img src="../images/juegos/juego4.png" alt="Purrfect Apawcalypse Enhanced" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🎮'}))"></div>
+              <div class="game-card-title">Purrfect Apawcalypse Enhanced</div>
+              <div class="game-card-desc" data-i="g4-d">Mod el cual mejora la jugabilidad</div>
+              <div class="tech-tags"><span class="tech-tag"><img src="../images/icons/renpy.png" alt="">Ren'Py</span></div>
+              <a href="https://gamejolt.com/games/PAE/1066847" class="btn-outline" data-i="btn-vermas">Ver más →</a>
+            </div>
+            <div class="game-card">
+              <div class="game-card-img">🎮</div>
+              <div class="game-card-title" data-i="g5-t">Proximamente</div>
+            </div>
+          </div>
+          <a href="https://gamejolt.com/@Valens429/games" target="_blank" class="btn-outline" style="margin-top:14px;" data-i="btn-gj">🎮 Ver en GameJolt →</a>
+          <div><a href="#desarrollador/proyectos" class="btn-outline" style="margin-top:22px;" data-i="btn-back-proy">← Ver todos los Proyectos</a></div>
+        </div>
+
+        <div class="route" data-route="desarrollador/proyectos/traducciones">
+          <h1 class="page-title" data-i="t-trad">Proyectos — Traducciones</h1>
+          <!-- Cada .trad-card tiene un espacio de portada 219x298. Reemplazá el emoji/comentario de .trad-card-img por <img src="../images/traducciones/portada.png">, y editá título, descripción y el href. -->
+          <div class="trad-grid">
+            <div class="trad-card">
+              <div class="trad-card-img"><img src="../images/traducciones/portada1.png" alt="Undertale: Souls Link" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🌐'}))"></div>
+              <div class="trad-card-title">Undertale: Souls Link<span class="trad-badge human" data-i="badge-h">Humano</span></div>
+              <div class="trad-card-desc" data-i="tr1-d">Comic traducido al español</div>
+              <div class="tech-tags"><span class="tech-tag">PNG</span></div>
+              <a href="https://teamirage.valens429.site/#udtsl" class="btn-outline" data-i="btn-ver">Ver →</a>
+            </div>
+            <div class="trad-card">
+              <div class="trad-card-img"><img src="../images/traducciones/portada2.png" alt="Purrfect Apawcalypse: Purrgatory Furever" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🌐'}))"></div>
+              <div class="trad-card-title">Purrfect Apawcalypse: Purrgatory Furever<span class="trad-badge human" data-i="badge-h">Humano</span></div>
+              <div class="trad-card-desc" data-i="tr2-d">Juego traducido al español</div>
+              <div class="tech-tags"><span class="tech-tag"><img src="../images/icons/renpy.png" alt="">Ren'Py</span></div>
+              <a href="https://teamirage.valens429.site/#purrfect2" class="btn-outline" data-i="btn-ver">Ver →</a>
+            </div>
+          </div>
+          <a href="https://teamirage.valens429.site/#traducciones" id="team-mirage-trad-link" target="_blank" class="btn-outline" style="margin-top:14px;" data-i="btn-tm">🌫️ Ver en Team Mirage →</a>
+          <div><a href="#desarrollador/proyectos" class="btn-outline" style="margin-top:22px;" data-i="btn-back-proy">← Ver todos los Proyectos</a></div>
+        </div>
+
+        <div class="route" data-route="desarrollador/proyectos/soluciones">
+          <h1 class="page-title" data-i="t-sol">Proyectos — Soluciones</h1>
+          <p class="lead" data-i="l-sol">Mis herramientas ahora tienen su propia página.</p>
+          <div class="cd vt">
+            <div class="cd-head"><img src="../images/icons/vtools.svg" alt="">vtools.lat <span class="cd-pill" data-i="vt-pill">Nuevo</span></div>
+            <h3 class="vt-title" data-i="vt-title">Todas mis herramientas, <span>en un solo lugar</span></h3>
+            <p class="vt-desc" data-i="vt-desc">Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.</p>
+            <ul class="vt-facts">
+              <li data-i="vt-f1">8 herramientas</li><li data-i="vt-f2">Sin registro</li><li data-i="vt-f3">Sin anuncios</li><li data-i="vt-f4">Código abierto</li>
+            </ul>
+            <ul class="vt-tools" aria-label="Herramientas en vtools.lat">
+              <li><img src="../images/icons/qr.png" alt="" loading="lazy">QrGen</li>
+              <li><img src="../images/icons/Weita.png" alt="" loading="lazy">Weita</li>
+              <li><img src="../images/icons/p2pc.png" alt="" loading="lazy">P2PC</li>
+              <li><img src="../images/icons/dropmail.png" alt="" loading="lazy">DropMail</li>
+              <li><img src="../images/icons/api-aic.svg" alt="" loading="lazy">Api AIC</li>
+              <li><img src="../images/icons/open3dp.png" alt="" loading="lazy">Open3DP</li>
+              <li><img src="../images/icons/mirage.png" alt="" loading="lazy">Mirage</li>
+              <li><img src="../images/icons/gameviewer.png" alt="" loading="lazy">Game Viewer</li>
+            </ul>
+            <div class="vt-cta"><a href="https://vtools.lat" target="_blank" rel="noopener" class="btn-primary" data-i="vt-cta">Ir a vtools.lat →</a></div>
+          </div>
+          <div class="cd">
+            <div class="cd-head"><img src="../images/icons/lyricstudio.svg" alt="LyricStudio"><span class="cd-pill" data-i="cd-badge">¡Ya disponible!</span></div>
+            <h3 class="cd-title" data-i="cd-title">LyricStudio ya salió</h3>
+            <p class="cd-desc" data-i="cd-desc">Creá videos con subtítulos desde archivos .LRC/.SRT.</p>
+            <a class="btn-outline" href="https://lyricstudio.site" target="_blank" rel="noopener" data-i="cd-done">Abrir LyricStudio →</a>
+          </div>
+          <div><a href="#desarrollador/proyectos" class="btn-outline" style="margin-top:22px;" data-i="btn-back-proy">← Ver todos los Proyectos</a></div>
+        </div>
+
+        <div class="route" data-route="desarrollador/fun">
+          <h1 class="page-title">🎲 FUN</h1>
+          <p class="lead" data-i="l-fun">Una extensión de la página con minijuegos random para perder el tiempo un rato.</p>
+          <a href="https://FUN.valens429.site" target="_blank" class="btn-primary" style="font-size:1.05rem;padding:16px 32px;" data-i="btn-fun">🎲 Entrar a FUN →</a>
+        </div>
+
+        <!-- ============== LINKS ============== -->
+        <div class="route" data-route="links">
+          <h1 class="page-title" data-i="t-links">Links</h1>
+          <p class="lead" data-i="l-links">Todas mis redes, en un solo lugar.</p>
+          <h2 class="section-title" data-i="s-sociales">Sociales</h2>
+          <div class="links-icon-grid">
+            <a href="https://github.com/Valens429" target="_blank" class="link-icon-item">
+              <svg viewBox="0 0 24 24" fill="#ffffff"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              <span>GitHub</span>
+            </a>
+            <a href="https://discord.gg/Tajpn7ddUV" target="_blank" class="link-icon-item">
+              <img src="../images/icons/Discord.png" alt="Discord">
+              <span>Discord</span>
+            </a>
+            <a href="https://gamejolt.com/@Valens429" target="_blank" class="link-icon-item">
+              <img src="../images/icons/Gamejolt.png" alt="GameJolt">
+              <span>GameJolt</span>
+            </a>
+            <a href="https://valens429.itch.io" target="_blank" class="link-icon-item">
+              <img src="../images/icons/Itchio.png" alt="itch.io">
+              <span>itch.io</span>
+            </a>
+            <a href="https://bsky.app/profile/valens429.bsky.social" target="_blank" class="link-icon-item">
+              <svg viewBox="0 0 24 24" fill="#0085ff"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.479 0-.689-.139-1.861-.902-2.206-.659-.299-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8z"/></svg>
+              <span>Bluesky</span>
+            </a>
+          </div>
+          <h2 class="section-title" data-i="s-contacto">Contacto</h2>
+          <a href="mailto:valmenque@gmail.com" class="btn-primary" data-i="btn-mail">✉️ Mandame un mail</a>
+        </div>
+
+      </div>
+
+      <div class="footer">
+        <span class="footer-brand">valens429</span>
+        <span class="footer-copy" data-i="footer-copy">// hecho con cariño</span>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="mascot-dock">
+    <img src="../images/valen.png" alt="Mascota de Valens429">
+  </div>
+</div>
+
+<div class="minimized-tab" id="minimizedTab" onclick="restoreApp()">
+  <span class="tab-dots"><span></span><span></span><span></span></span>
+  valens429
+</div>
+
+<a class="author-credit" href="https://x.com/Centauriin" target="_blank" rel="noopener">@Centauriin</a>
+
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="if(event.target===this) closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div class="lightbox-content">
+    <img id="lightboxImg" src="" alt="Artwork">
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+</div>
+
+<script>
+  // ---- Contador "Días sin incidentes" ----
+  var incidentStart = new Date('2026-08-25T00:00:00');
+  var counterEl = document.getElementById('incidentDays');
+  if (counterEl) counterEl.textContent = Math.max(0, Math.floor((new Date() - incidentStart) / 86400000));
+
+  // ---- Idioma ES/EN ----
+  var CUR_LANG = 'es';
+  var t = {
+    es: {
+      'bc-home': 'Inicio',
+      'btn-abrir': 'Abrir →',
+      'btn-back-proy': '← Ver todos los Proyectos',
+      'btn-fun': '🎲 Entrar a FUN →',
+      'btn-gj': '🎮 Ver en GameJolt →',
+      'btn-label': '🌐 ES',
+      'btn-mail': '✉️ Mandame un mail',
+      'btn-sub': '🔴 Suscribite',
+      'btn-tk': '🎵 Seguir en TikTok',
+      'btn-tm': '🌫️ Ver en Team Mirage →',
+      'btn-tw': '🟣 Seguir en Twitch',
+      'btn-ver': 'Ver →',
+      'btn-vermas': 'Ver más →',
+      'c-art-d': 'Dibujos y arte',
+      'c-det-d': 'Mi canal de Undertale/Deltarune',
+      'c-edi-d': 'Las herramientas que uso',
+      'c-edi-t': 'Edición de video',
+      'c-eng-d': 'Con qué programo',
+      'c-fun-d': 'Minijuegos',
+      'c-jue-d': 'Lo que fui armando',
+      'c-jue-t': 'Juegos',
+      'c-nyx-d': 'Mi marca de creador — YouTube, Twitch, TikTok, arte',
+      'c-proy-d': 'Juegos y soluciones',
+      'c-proy-t': 'Proyectos',
+      'c-sol-d': 'Herramientas propias',
+      'c-sol-t': 'Soluciones',
+      'c-tk-d': 'Clips cortos',
+      'c-tm-d': 'Mi equipo de devs',
+      'c-trad-d': 'Proyectos traducidos',
+      'c-trad-t': 'Traducciones',
+      'c-tw-d': 'Streams en vivo',
+      'c-yt-d': 'Mis videos',
+      'card-contenido-d': 'YouTube, Twitch, TikTok, arte y más',
+      'card-contenido-t': 'Contenido',
+      'card-dev-d': 'Engines, proyectos y mi equipo',
+      'card-dev-t': 'Desarrollador',
+      'card-links-d': 'Todas mis redes y contacto',
+      'card-links-t': 'Links',
+      'ch-label': 'Sigue el canal',
+      'ch-tk': 'en TikTok',
+      'ch-yt': 'en YouTube',
+      'dd-det': '📱 Código: Determinación',
+      'dd-edicion': '✂️ Edición de video',
+      'dd-engines': '⚙️ Engines',
+      'dd-juegos': '🕹️ Juegos',
+      'dd-proyectos': '🎮 Proyectos',
+      'dd-sol': '🧩 Soluciones',
+      'dd-trad': '🌐 Traducciones',
+      'eng-ct': 'Desarrollo basado en eventos, sin escribir código tradicional. Muy usado para juegos 2D indie clásicos. Exporta a Windows, HTML5 y móvil.',
+      'eng-gm': 'El motor detrás de Undertale, Hotline Miami y Spelunky. GML es específico del engine pero muy eficiente para 2D — pixel art, roguelikes, metroidvanias.',
+      'eng-py': 'Motor para crear visual novels: sistema de diálogos, ramas narrativas y manejo de sprites. Funciona sobre Python.',
+      'eng-un': 'El motor más completo del catálogo. C#, 2D y 3D, ecosistema enorme de assets. Exporta a más de 25 plataformas.',
+      'eng-go': 'Motor open source y gratuito con su propio lenguaje, GDScript, parecido a Python. Excelente para 2D, con soporte 3D. Es liviano y exporta a PC, móvil y web.',
+      'eng-js': 'El lenguaje de la web. Lo uso para dar vida a las páginas: interacciones, animaciones y herramientas que corren directo en el navegador.',
+      'eng-html': 'La estructura de toda página web. Junto con CSS y JavaScript da forma a sitios como este.',
+      'eng-code-py': 'Mi lenguaje base: scripts, automatizaciones y herramientas. También es la base de RenPy, que uso para las visual novels.',
+      'grp-code': 'Código',
+      'grp-code-d': 'Lenguajes con los que trabajo',
+      'grp-eng': 'Engines',
+      'grp-eng-d': 'Motores de juego',
+      'footer-copy': '// hecho con cariño',
+      'g1-d': 'Version modificada de Raldis Crackhouse',
+      'g2-d': 'Parodia de Papers Please',
+      'g3-d': 'Terror psicologico tipo entrevista',
+      'g4-d': 'Mod el cual mejora la jugabilidad',
+      'g5-t': 'Proximamente',
+      'hero-lead': 'Hago streams, subo videos, programo jueguitos y ando metido en mil proyectos a la vez.',
+      'hero-title': '¡Hola! Soy Valen 👋',
+      'hero-motto': 'Todos los días del mundo existe una forma de resucitar',
+      'upd-title': 'Nuevas actualizaciones',
+      'upd-sub': 'Lo último que le sumé al sitio.',
+      'html-lang': 'es',
+      'incident-label': 'DÍAS SIN<br>INCIDENTES',
+      'l-art': '¡¡Artwork el cual me hicieron, Muchisimas Gracias!!',
+      'l-contenido': 'Todo lo que hago frente a cámara y detrás de pantalla.',
+      'l-det1': 'Mi canal de Undertale/Deltarune.',
+      'l-det2': 'Código Determinación nació como un reto personal: 1 video/short diario de Undertale/Deltarune. El reto ya terminó, pero el canal sigue activo.',
+      'l-dev': 'Engines, proyectos y con quién los hago.',
+      'l-edi': 'Las herramientas que uso para editar.',
+      'l-eng': 'Con qué motores y lenguajes trabajo, según el proyecto.',
+      'l-fun': 'Una extensión de la página con minijuegos random para perder el tiempo un rato.',
+      'l-links': 'Todas mis redes, en un solo lugar.',
+      'l-nyx': 'Mi marca de creador de contenido. Elegí por dónde entrar.',
+      'l-proy': 'Juegos, traducciones y herramientas que armé.',
+      'l-tk': 'Clips cortos y momentos random.',
+      'l-tw': 'Streams en vivo de visual novels, juegos indie y gamedev.',
+      'l-yt': 'Mis videos, streams editados y clips.',
+      'locale': 'es-AR',
+      'nav-contenido': 'Contenido <span class="caret">▾</span>',
+      'nav-dev': 'Desarrollador <span class="caret">▾</span>',
+      'nav-home': 'Inicio',
+      'nav-links': 'Links',
+      's-contacto': 'Contacto',
+      's-sociales': 'Sociales',
+      's-ultclip': 'Últimos clips',
+      's-ultvid': 'Últimos videos',
+      'vt-pill': 'Nuevo',
+      'cd-title': 'LyricStudio ya salió',
+      'cd-badge': '¡Ya disponible!',
+      'cd-desc': 'Creá videos con subtítulos desde archivos .LRC/.SRT.',
+      'cd-done': 'Abrir LyricStudio →',
+      'vt-title': 'Todas mis herramientas, <span>en un solo lugar</span>',
+      'vt-desc': 'Separé mis herramientas en su propia página: más ordenada, más rápida y pensada para usarse, no solo para mirarse. Abrís, usás, listo.',
+      'vt-f1': '8 herramientas', 'vt-f2': 'Sin registro', 'vt-f3': 'Sin anuncios', 'vt-f4': 'Código abierto',
+      'vt-cta': 'Ir a vtools.lat →',
+      'vt-d': 'Todas mis herramientas gratis, ahora en un solo lugar.',
+      'l-sol': 'Mis herramientas ahora tienen su propia página.',
+      't-contenido': 'Contenido',
+      't-dev': 'Desarrollador',
+      't-edi': 'Edición de video',
+      't-jue': 'Proyectos — Juegos',
+      't-links': 'Links',
+      't-proy': 'Proyectos',
+      't-sol': 'Proyectos — Soluciones',
+      't-trad': 'Proyectos — Traducciones',
+      'tag-prox': 'próx.',
+      'tool1-desc': 'Mi software principal de edición. Interfaz limpia, timeline intuitivo y efectos de calidad sin complicarse con software profesional pesado.',
+      'tool1-f1': 'Edición multicapa con transiciones personalizadas',
+      'tool1-f2': 'Efectos de color grading y LUTs',
+      'tool1-f3': 'Keyframes para animaciones de texto y títulos',
+      'tool1-f4': 'Audio ducking y mixer integrado',
+      'tool1-f5': 'Screen recorder + editor en uno',
+      'tool1-tag': 'EDICIÓN PRINCIPAL',
+      'tool2-desc': 'Para ediciones rápidas, clips de Twitch y contenido de formato corto. Directamente en el navegador, sin instalar nada.',
+      'tool2-f1': 'Edición en browser — sin instalación',
+      'tool2-f2': 'Clips de Twitch listos para TikTok/Shorts',
+      'tool2-f3': 'Templates para contenido de formato corto',
+      'tool2-f4': 'Integración nativa con OneDrive',
+      'tool2-f5': 'Exportación directa a redes sociales',
+      'tool2-tag': 'EDICIÓN RÁPIDA / CLIPS',
+      'tr1-d': 'Comic traducido al español',
+      'tr2-d': 'Juego traducido al español',
+      'badge-h': 'Humano',
+    },
+    en: {
+      'bc-home': 'Home',
+      'btn-abrir': 'Open →',
+      'btn-back-proy': '← Back to all Projects',
+      'btn-fun': '🎲 Enter FUN →',
+      'btn-gj': '🎮 View on GameJolt →',
+      'btn-label': '🌐 EN',
+      'btn-mail': '✉️ Send me an email',
+      'btn-sub': '🔴 Subscribe',
+      'btn-tk': '🎵 Follow on TikTok',
+      'btn-tm': '🌫️ View on Team Mirage →',
+      'btn-tw': '🟣 Follow on Twitch',
+      'btn-ver': 'View →',
+      'btn-vermas': 'See more →',
+      'c-art-d': 'Drawings and art',
+      'c-det-d': 'My Undertale/Deltarune channel',
+      'c-edi-d': 'The tools I use',
+      'c-edi-t': 'Video editing',
+      'c-eng-d': 'What I code with',
+      'c-fun-d': 'Minigames',
+      'c-jue-d': 'What I\'ve been building',
+      'c-jue-t': 'Games',
+      'c-nyx-d': 'My creator brand — YouTube, Twitch, TikTok, art',
+      'c-proy-d': 'Games and tools',
+      'c-proy-t': 'Projects',
+      'c-sol-d': 'Tools I made myself',
+      'c-sol-t': 'Tools',
+      'c-tk-d': 'Short clips',
+      'c-tm-d': 'My dev team',
+      'c-trad-d': 'Translated projects',
+      'c-trad-t': 'Translations',
+      'c-tw-d': 'Live streams',
+      'c-yt-d': 'My videos',
+      'card-contenido-d': 'YouTube, Twitch, TikTok, art and more',
+      'card-contenido-t': 'Content',
+      'card-dev-d': 'Engines, projects and my team',
+      'card-dev-t': 'Developer',
+      'card-links-d': 'All my socials and contact',
+      'card-links-t': 'Links',
+      'ch-label': 'Follow the channel',
+      'ch-tk': 'on TikTok',
+      'ch-yt': 'on YouTube',
+      'dd-det': '📱 Código: Determinación',
+      'dd-edicion': '✂️ Video editing',
+      'dd-engines': '⚙️ Engines',
+      'dd-juegos': '🕹️ Games',
+      'dd-proyectos': '🎮 Projects',
+      'dd-sol': '🧩 Tools',
+      'dd-trad': '🌐 Translations',
+      'eng-ct': 'Event-based development, no traditional coding. Widely used for classic 2D indie games. Exports to Windows, HTML5 and mobile.',
+      'eng-gm': 'The engine behind Undertale, Hotline Miami and Spelunky. GML is engine-specific but very efficient for 2D — pixel art, roguelikes, metroidvanias.',
+      'eng-py': 'Engine for building visual novels: dialogue system, branching stories and sprite handling. It runs on top of Python.',
+      'eng-un': 'The most complete engine of the bunch. C#, 2D and 3D, a huge asset ecosystem. Exports to over 25 platforms.',
+      'eng-go': 'Free, open-source engine with its own Python-like language, GDScript. Excellent for 2D, with 3D support. Lightweight, and exports to desktop, mobile and web.',
+      'eng-js': 'The language of the web. I use it to bring pages to life: interactions, animations and tools that run right in the browser.',
+      'eng-html': 'The structure of every web page. Together with CSS and JavaScript it shapes sites like this one.',
+      'eng-code-py': 'My go-to language: scripts, automation and tools. It is also the foundation of RenPy, which I use for visual novels.',
+      'grp-code': 'Code',
+      'grp-code-d': 'Languages I work with',
+      'grp-eng': 'Engines',
+      'grp-eng-d': 'Game engines',
+      'footer-copy': '// made with love',
+      'g1-d': 'Modified version of Raldi\'s Crackhouse',
+      'g2-d': 'A Papers Please parody',
+      'g3-d': 'Interview-style psychological horror',
+      'g4-d': 'A mod that improves the gameplay',
+      'g5-t': 'Coming soon',
+      'hero-lead': 'I stream, upload videos, code little games, and I\'m always juggling a dozen projects.',
+      'hero-title': 'Hey! I\'m Valen 👋',
+      'hero-motto': 'Every day in the world, there is a way to come back to life',
+      'upd-title': 'What\'s new',
+      'upd-sub': 'The latest things I\'ve added to the site.',
+      'html-lang': 'en',
+      'incident-label': 'DAYS<br>INCIDENT-FREE',
+      'l-art': 'Artwork people made for me — thank you so much!!',
+      'l-contenido': 'Everything I do in front of the camera and behind the screen.',
+      'l-det1': 'My Undertale/Deltarune channel.',
+      'l-det2': 'Código Determinación started as a personal challenge: one Undertale/Deltarune video or short every single day. The challenge is over, but the channel is still going.',
+      'l-dev': 'Engines, projects and who I build them with.',
+      'l-edi': 'The tools I use to edit.',
+      'l-eng': 'Which engines and languages I work with, depending on the project.',
+      'l-fun': 'A spin-off of the site with random minigames to kill some time.',
+      'l-links': 'All my socials in one place.',
+      'l-nyx': 'My content creator brand. Pick where to start.',
+      'l-proy': 'Games, translations and tools I\'ve built.',
+      'l-tk': 'Short clips and random moments.',
+      'l-tw': 'Live streams of visual novels, indie games and gamedev.',
+      'l-yt': 'My videos, edited streams and clips.',
+      'locale': 'en-US',
+      'nav-contenido': 'Content <span class="caret">▾</span>',
+      'nav-dev': 'Developer <span class="caret">▾</span>',
+      'nav-home': 'Home',
+      'nav-links': 'Links',
+      's-contacto': 'Contact',
+      's-sociales': 'Socials',
+      's-ultclip': 'Latest clips',
+      's-ultvid': 'Latest videos',
+      'vt-pill': 'New',
+      'cd-title': 'LyricStudio is out!',
+      'cd-badge': 'Out now',
+      'cd-desc': 'Make videos with subtitles from .LRC/.SRT files.',
+      'cd-done': 'Open LyricStudio →',
+      'vt-title': 'All my tools, <span>in one place</span>',
+      'vt-desc': 'My tools now live on their own site: cleaner, faster and made to be used, not just looked at. Open it, use it, done.',
+      'vt-f1': '8 tools', 'vt-f2': 'No signup', 'vt-f3': 'No ads', 'vt-f4': 'Open source',
+      'vt-cta': 'Go to vtools.lat →',
+      'vt-d': 'All my free tools, now in one place.',
+      'l-sol': 'My tools now have their own site.',
+      't-contenido': 'Content',
+      't-dev': 'Developer',
+      't-edi': 'Video editing',
+      't-jue': 'Projects — Games',
+      't-links': 'Links',
+      't-proy': 'Projects',
+      't-sol': 'Projects — Tools',
+      't-trad': 'Projects — Translations',
+      'tag-prox': 'soon',
+      'tool1-desc': 'My main editing software. Clean interface, intuitive timeline and quality effects without the hassle of heavy professional software.',
+      'tool1-f1': 'Multi-layer editing with custom transitions',
+      'tool1-f2': 'Color grading effects and LUTs',
+      'tool1-f3': 'Keyframes for text and title animations',
+      'tool1-f4': 'Audio ducking and built-in mixer',
+      'tool1-f5': 'Screen recorder + editor in one',
+      'tool1-tag': 'MAIN EDITOR',
+      'tool2-desc': 'For quick edits, Twitch clips and short-form content. Straight in the browser, nothing to install.',
+      'tool2-f1': 'Browser editing — no install needed',
+      'tool2-f2': 'Twitch clips ready for TikTok/Shorts',
+      'tool2-f3': 'Templates for short-form content',
+      'tool2-f4': 'Native OneDrive integration',
+      'tool2-f5': 'Export straight to social media',
+      'tool2-tag': 'QUICK EDITS / CLIPS',
+      'tr1-d': 'Comic translated into Spanish',
+      'tr2-d': 'Game translated into Spanish',
+      'badge-h': 'Human',
+    }
+  };
+  function waveMotto(text) {
+    var el = document.getElementById('motto');
+    if (!el || !text) return;
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    var chars = Array.from(text);
+    chars.forEach(function (ch, i) {
+      var sp = document.createElement('span');
+      sp.className = 'w';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.style.setProperty('--i', i - chars.length);
+      sp.textContent = ch === ' ' ? '\u00a0' : ch;
+      el.appendChild(sp);
+    });
+  }
+  function applyLang(lang) {
+    var tr = t[lang];
+    document.documentElement.lang = tr['html-lang'];
+    document.querySelectorAll('[data-i]').forEach(function (el) {
+      var key = el.getAttribute('data-i');
+      if (tr[key] !== undefined) el.innerHTML = tr[key];
+    });
+    waveMotto(tr['hero-motto']);
+    var btn = document.getElementById('langBtn');
+    if (btn) btn.textContent = tr['btn-label'];
+    CUR_LANG = lang;
+    if (typeof ROUTE_LABELS_ALL !== 'undefined') {
+      ROUTE_LABELS = ROUTE_LABELS_ALL[lang];
+      applyRoute();
+    }
+    if (typeof renderYT === 'function') renderYT();
+    try { localStorage.setItem('valens429-lang', lang); } catch (e) {}
+  }
+  var langBtn = document.getElementById('langBtn');
+  var savedLang = 'es';
+  try { savedLang = localStorage.getItem('valens429-lang') || 'es'; } catch (e) {}
+  if (langBtn) {
+    langBtn.addEventListener('click', function () {
+      applyLang(CUR_LANG === 'es' ? 'en' : 'es');
+    });
+  }
+
+  // ---- CONFIG: completá esto para activar automatizaciones ----
+  var CONFIG = {
+    YT_API_KEY: 'AIzaSyAwoM2nTGcaU1McpSIGtIuSP4HEnBWJgr4',      // tu API key de YouTube Data API v3 (Google Cloud Console)
+    YT_CHANNEL_ID: 'UCBLOU0ikHrzXuFHmbpw0qqg',   // el Channel ID real (no el @handle)
+  };
+
+  // ---- ROUTER (hash: #contenido/nyxrar/youtube) ----
+  var ROUTE_LABELS_ALL = {
+    es: {
+      'contenido': 'Contenido',
+      'contenido/nyxrar': 'Nyx.rar',
+      'contenido/nyxrar/youtube': 'YouTube',
+      'contenido/nyxrar/twitch': 'Twitch',
+      'contenido/nyxrar/tiktok': 'TikTok',
+      'contenido/artwork': 'Artwork',
+      'contenido/determinacion': 'Código: Determinación',
+      'contenido/edicion': 'Edición de video',
+      'desarrollador': 'Desarrollador',
+      'desarrollador/engines': 'Engines',
+      'desarrollador/proyectos': 'Proyectos',
+      'desarrollador/proyectos/juegos': 'Juegos',
+      'desarrollador/proyectos/traducciones': 'Traducciones',
+      'desarrollador/proyectos/soluciones': 'Soluciones',
+      'desarrollador/fun': 'FUN',
+      'links': 'Links',
+    },
+    en: {
+      'contenido': 'Content',
+      'contenido/nyxrar': 'Nyx.rar',
+      'contenido/nyxrar/youtube': 'YouTube',
+      'contenido/nyxrar/twitch': 'Twitch',
+      'contenido/nyxrar/tiktok': 'TikTok',
+      'contenido/artwork': 'Artwork',
+      'contenido/determinacion': 'Código: Determinación',
+      'contenido/edicion': 'Video editing',
+      'desarrollador': 'Developer',
+      'desarrollador/engines': 'Engines',
+      'desarrollador/proyectos': 'Projects',
+      'desarrollador/proyectos/juegos': 'Games',
+      'desarrollador/proyectos/traducciones': 'Translations',
+      'desarrollador/proyectos/soluciones': 'Tools',
+      'desarrollador/fun': 'FUN',
+      'links': 'Links',
+    }
+  };
+  var ROUTE_LABELS = ROUTE_LABELS_ALL[CUR_LANG] || ROUTE_LABELS_ALL.es;
+
+  // ---- Minimizar / restaurar la ventana completa ----
+  function minimizeApp() {
+    document.body.classList.add('app-minimized');
+  }
+  function restoreApp() {
+    document.body.classList.remove('app-minimized');
+  }
+
+  function getRoute() {
+    return (location.hash || '').replace(/^#/, '');
+  }
+
+  function applyRoute() {
+    var route = getRoute();
+    // compatibilidad: el link viejo de Artwork redirige a la ruta nueva
+    if (route === 'contenido/nyxrar/artwork') { location.replace('#contenido/artwork'); return; }
+
+    // mostrar/ocultar el bloque de contenido correspondiente
+    var found = false;
+    document.querySelectorAll('.route').forEach(function (el) {
+      var match = el.getAttribute('data-route') === route;
+      el.classList.toggle('active', match);
+      if (match) found = true;
+    });
+    if (!found) {
+      document.querySelector('.route[data-route=""]').classList.add('active');
+    }
+
+    // nav activo (primer segmento de la ruta)
+    var top = route === '' ? 'home' : route.split('/')[0];
+    document.querySelectorAll('.toplink[data-route]').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-route') === top);
+    });
+
+    // breadcrumb
+    var bc = document.getElementById('breadcrumb');
+    if (route === '') {
+      bc.style.display = 'none';
+    } else {
+      bc.style.display = 'block';
+      var parts = route.split('/');
+      var acc = '';
+      var labels = [t[CUR_LANG]['bc-home']];
+      parts.forEach(function (p) {
+        acc = acc ? acc + '/' + p : p;
+        labels.push(ROUTE_LABELS[acc] || p);
+      });
+      bc.textContent = labels.join(' / ');
+    }
+
+    // contador vs. tag de ruta en la topbar
+    var isHome = route === '';
+    document.getElementById('incidentWrap').style.display = isHome ? 'flex' : 'none';
+    var tagEl = document.getElementById('pageTag');
+    tagEl.style.display = isHome ? 'none' : 'inline-block';
+    tagEl.textContent = '~/' + (route || 'home');
+
+    // tema rojo solo en Código: Determinación
+    document.querySelector('.window').classList.toggle('theme-red', route === 'contenido/determinacion');
+
+    // loaders que solo corren cuando entrás a esa ruta
+    if (route === 'contenido/artwork') loadArtwork();
+    if (route === 'contenido/nyxrar/youtube') loadYouTubeVideos();
+
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', applyRoute);
+
+  // ---- Engines: acordeón ----
+  function toggleEngine(id) {
+    var row = document.querySelector('.engine-row[data-engine="' + id + '"]');
+    if (!row) return;
+    var wasOpen = row.classList.contains('open');
+    // solo se cierran las filas de la misma lista (Código o Engines)
+    row.parentElement.querySelectorAll('.engine-row.open').forEach(function (r) { r.classList.remove('open'); });
+    if (!wasOpen) row.classList.add('open');
+  }
+  function toggleGroup(id) {
+    var g = document.querySelector('.eng-group[data-group="' + id + '"]');
+    if (!g) return;
+    var open = g.classList.toggle('open');
+    var b = g.querySelector('.eng-group-head');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  // ---- Artwork: lista directa (editá acá — agregá/sacá archivos y escribí el subtítulo de cada uno) ----
+  var ARTWORKS = [
+    { file: 'af.png', caption: 'Yo siendo furro, Hecho por Kristy' },
+    { file: 'c.png', caption: 'Patches Ito y Sparky Fritz Blep, Hecho por Kristy' },
+    { file: 'd.webp', caption: 'Patches Ito con problemas lol, Hecho por Kristy' },
+    { file: 'em.png', caption: 'Sparky Fritz Emoji Discord, Hecho por Kristy' },
+    { file: 'h.png', caption: 'Patches Ito y Sparky Fritz para el banner de Horarios, Hecho por Kristy' },
+    { file: 'hn.png', caption: 'Patches Ito Chibi y Logo de la web, Hecho por Kristy' },
+    { file: 'io.png', caption: 'Yo sujetando a Patches Ito y Sparky Fritz, Hecho por Kristy' },
+    { file: 'iop.jpg', caption: 'Yo sujetando a Patches Ito y Sparky Fritz en papel, Hecho por Kristy' },
+    { file: 'ov.png', caption: 'Overlay de Sparky Fritz para Obs, Hecho por Kristy' },
+    { file: 'pl.png', caption: 'OC de Kristy sujetando a Patches Ito, Hecho por Kristy' },
+    { file: 'pw.webp', caption: 'Mi foto de discord actual, Asriel y Ralsei, Hecho por Kristy' },
+    { file: 'tt.png', caption: 'Patches Ito y Sparky Fritz para el banner de Tiktok, Hecho por Kristy' },
+  ];
+  var artworkRendered = false;
+  function loadArtwork() {
+    if (artworkRendered) return;
+    var gal = document.getElementById('artGallery');
+    if (!gal) return;
+    artworkRendered = true;
+    gal.innerHTML = ARTWORKS.map(function (a, i) {
+      return '<div class="art-item" onclick="openLightbox(' + i + ')"><img src="../images/Artworks/' + a.file + '" alt="' + a.caption + '" loading="lazy"></div>';
+    }).join('');
+  }
+
+  // ---- Lightbox: click en un artwork lo agranda con su subtítulo ----
+  function openLightbox(i) {
+    var art = ARTWORKS[i];
+    if (!art) return;
+    document.getElementById('lightboxImg').src = '../images/Artworks/' + art.file;
+    document.getElementById('lightboxCaption').textContent = art.caption;
+    document.getElementById('lightboxOverlay').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightboxOverlay').classList.remove('open');
+  }
+
+  // ---- YouTube: últimos videos vía YouTube Data API v3 (si hay API key) ----
+    var ytLoaded = false;
+  var ytItems = [];
+  var YT_SHORT_MAX = 60; // segundos: hasta acá se considera Short
+
+  var YT_LABELS = {
+    es: { video: '🎬 Video', short: '📱 Short', live: '🔴 Directo' },
+    en: { video: '🎬 Video', short: '📱 Short', live: '🔴 Live' }
+  };
+
+  function ytEsc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function ytSeconds(iso) {
+    var m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || '') || [];
+    return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  }
+
+  function renderYT() {
+    var list = document.getElementById('yt-video-list');
+    if (!list || !ytItems.length) return;
+    var loc = t[CUR_LANG]['locale'];
+    list.innerHTML = ytItems.map(function (v) {
+      var date = new Date(v.date).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' });
+      return '<a href="https://youtube.com/watch?v=' + v.id + '" target="_blank" class="simple-item">' +
+        '<span class="simple-item-title">' + ytEsc(v.title) + '</span>' +
+        '<span class="simple-item-tag">' + YT_LABELS[CUR_LANG][v.type] + ' · ' + date + '</span></a>';
+    }).join('');
+  }
+
+  function loadYouTubeVideos() {
+    if (ytLoaded) return;
+    var list = document.getElementById('yt-video-list');
+    if (!list || !CONFIG.YT_API_KEY || !CONFIG.YT_CHANNEL_ID) return;
+
+    var uploads = 'UU' + CONFIG.YT_CHANNEL_ID.slice(2);
+    var api = 'https://www.googleapis.com/youtube/v3/';
+    var plUrl = api + 'playlistItems?part=snippet&maxResults=6&playlistId=' + uploads + '&key=' + CONFIG.YT_API_KEY;
+
+    fetch(plUrl).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data.items || !data.items.length) {
+        console.warn('YouTube API:', data.error || 'sin resultados');
+        return;
+      }
+      var ids = data.items.map(function (it) { return it.snippet.resourceId.videoId; });
+      var vUrl = api + 'videos?part=contentDetails,liveStreamingDetails&id=' + ids.join(',') +
+        '&key=' + CONFIG.YT_API_KEY;
+
+      return fetch(vUrl).then(function (r) { return r.json(); }).then(function (vd) {
+        var info = {};
+        (vd.items || []).forEach(function (v) { info[v.id] = v; });
+
+        ytItems = data.items.map(function (it) {
+          var id = it.snippet.resourceId.videoId;
+          var v = info[id] || {};
+          var type = 'video';
+          if (v.liveStreamingDetails) type = 'live';
+          else if (v.contentDetails && ytSeconds(v.contentDetails.duration) <= YT_SHORT_MAX) type = 'short';
+          return { id: id, title: it.snippet.title, date: it.snippet.publishedAt, type: type };
+        });
+        ytLoaded = true;
+        renderYT();
+      });
+    }).catch(function (e) { console.warn('YouTube fetch falló', e); });
+  }
+  
+
+
+  applyLang(savedLang);
+  applyRoute();
+</script>
+
+
+</body>
+</html>
